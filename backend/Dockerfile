@@ -7,6 +7,8 @@
 # ── Build Stage ───────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
+RUN apk add --no-cache openssl
+
 WORKDIR /app
 
 # Install dependencies first (cached layer)
@@ -26,6 +28,8 @@ RUN npm run build
 
 # ── Production Stage ──────────────────────────────────────────
 FROM node:20-alpine AS production
+
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
