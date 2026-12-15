@@ -5,24 +5,20 @@
 
 import { Server as HttpServer } from 'http';
 import { Server as SocketServer } from 'socket.io';
-import { env } from '../config/env';
+import { isAllowedCorsOrigin } from '../config/env';
 import { setSocketServer } from '../simulator/manager';
 import { logger } from '../utils/logger';
 
 export function createSocketServer(httpServer: HttpServer): SocketServer {
-  const allowedOrigins = [
-    env.CLIENT_URL,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:5174',
-    'http://127.0.0.1:5174',
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-  ].filter(Boolean) as string[];
-
   const io = new SocketServer(httpServer, {
     cors: {
-      origin: allowedOrigins,
+      origin: (origin, callback) => {
+        if (isAllowedCorsOrigin(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error(`Origin ${origin} not allowed by Socket.IO CORS`));
+        }
+      },
       methods: ['GET', 'POST'],
       credentials: true,
     },

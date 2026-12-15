@@ -1,20 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFleetStore } from '../../store/useFleetStore';
 import simulationApi, { ScenarioTypeBackend } from '../../api/simulationApi';
+import { TelemetryUpdatePayload } from '../../hooks/useTelemetrySocket';
 import { Badge } from '../ui/Badge';
 import { 
   Play, 
   Pause, 
   Square, 
-  FastForward, 
-  Activity, 
-  AlertTriangle, 
-  Radio,
-  Sliders,
-  Cpu,
-  Layers,
-  Zap,
-  CheckCircle2
+  Radio
 } from 'lucide-react';
 
 const SCENARIOS: Array<{ id: ScenarioTypeBackend; label: string; description: string; riskType: 'Healthy' | 'Warning' | 'Critical' }> = [
@@ -56,16 +49,193 @@ const SCENARIOS: Array<{ id: ScenarioTypeBackend; label: string; description: st
   },
 ];
 
+interface LocalSimPhysicsState {
+  aircraftId: string;
+  sessionId: string;
+  scenario: ScenarioTypeBackend;
+  tick: number;
+  engineTemperature: number;
+  oilPressure: number;
+  engineVibration: number;
+  batteryVoltage: number;
+  hydraulicPressure: number;
+  fuelFlow: number;
+  exhaustGasTemp: number;
+  hydraulicTemperature: number;
+}
+
+function createLocalSimState(aircraftId: string, scenario: ScenarioTypeBackend): LocalSimPhysicsState {
+  const base: LocalSimPhysicsState = {
+    aircraftId,
+    sessionId: `local-sim-${Date.now()}`,
+    scenario,
+    tick: 0,
+    engineTemperature: 87,
+    oilPressure: 45,
+    engineVibration: 0.25,
+    batteryVoltage: 28.0,
+    hydraulicPressure: 3000,
+    fuelFlow: 2400,
+    exhaustGasTemp: 620,
+    hydraulicTemperature: 68,
+  };
+  if (scenario === 'ENGINE_BEARING_DEGRADATION') {
+    base.engineTemperature = 85;
+    base.engineVibration = 0.2;
+    base.exhaustGasTemp = 618;
+  } else if (scenario === 'BATTERY_DEGRADATION') {
+    base.batteryVoltage = 28.2;
+  } else if (scenario === 'ENGINE_OVERHEATING') {
+    base.engineTemperature = 88;
+    base.oilPressure = 44;
+    base.engineVibration = 0.28;
+    base.exhaustGasTemp = 622;
+  }
+  return base;
+}
+
+function stepLocalPhysics(s: LocalSimPhysicsState): TelemetryUpdatePayload {
+  s.tick += 1;
+  const jitter = (amp: number) => (Math.random() - 0.5) * 2 * amp;
+
+  switch (s.scenario) {
+    case 'ENGINE_BEARING_DEGRADATION':
+      s.engineTemperature = Math.min(130, s.engineTemperature + 0.5 + jitter(0.8));
+      s.oilPressure = Math.max(15, s.oilPressure - 0.35 + jitter(0.4));
+      s.engineVibration = Math.min(1.5, s.engineVibration + 0.014 + jitter(0.008));
+      s.exhaustGasTemp = Math.min(820, s.exhaustGasTemp + 1.8 + jitter(2));
+      s.fuelFlow = Math.min(3400, s.fuelFlow + 5 + jitter(40));
+      break;
+    case 'HYDRAULIC_LEAK':
+      s.hydraulicPressure = Math.max(1500, s.hydraulicPressure - 16 + jitter(15));
+      s.hydraulicTemperature = Math.min(115, s.hydraulicTemperature + 0.25 + jitter(0.4));
+      break;
+    case 'BATTERY_DEGRADATION':
+      s.batteryVoltage = Math.max(20, s.batteryVoltage - 0.06 + jitter(0.03));
+      break;
+    case 'FUEL_SYSTEM_DEGRADATION':
+      s.engineTemperature = Math.min(115, s.engineTemperature + 0.2 + jitter(1.5));
+      s.engineVibration = Math.min(0.9, s.engineVibration + 0.003 + jitter(0.015));
+      s.fuelFlow = Math.max(1200, Math.min(3600, s.fuelFlow + jitter(450)));
+      break;
+    case 'ENGINE_OVERHEATING':
+      s.engineTemperature = Math.min(140, s.engineTemperature + 0.9 + jitter(0.6));
+      s.oilPressure = Math.max(20, s.oilPressure - 0.1 + jitter(0.3));
+      s.engineVibration = Math.min(1.2, s.engineVibration + 0.004 + jitter(0.01));
+      s.exhaustGasTemp = Math.min(860, s.exhaustGasTemp + 2.5 + jitter(2));
+      break;
+    case 'NORMAL_FLIGHT':
+    default:
+      s.engineTemperature = Math.max(82, Math.min(92, s.engineTemperature + jitter(1.2)));
+      s.oilPressure = Math.max(41, Math.min(49, s.oilPressure + jitter(0.8)));
+      s.engineVibration = Math.max(0.18, Math.min(0.32, s.engineVibration + jitter(0.015)));
+      s.batteryVoltage = Math.max(27.6, Math.min(28.5, s.batteryVoltage + jitter(0.08)));
+      s.hydraulicPressure = Math.max(2920, Math.min(3080, s.hydraulicPressure + jitter(25)));
+      s.fuelFlow = Math.max(2250, Math.min(2550, s.fuelFlow + jitter(60)));
+      break;
+  }
+
+  let score = 100;
+  if (s.engineTemperature > 92) score -= (s.engineTemperature - 92) * 2.5;
+  if (s.oilPressure < 40) score -= (40 - s.oilPressure) * 2.2;
+  if (s.engineVibration > 0.35) score -= (s.engineVibration - 0.35) * 90;
+  if (s.hydraulicPressure < 2850) score -= ((2850 - s.hydraulicPressure) / 1000) * 65;
+  if (s.batteryVoltage < 27.2) score -= (27.2 - s.batteryVoltage) * 20;
+  score = Math.max(15, Math.min(100, Math.round(score)));
+
+  const status: 'HEALTHY' | 'WARNING' | 'CRITICAL' =
+    score >= 80 ? 'HEALTHY' : score >= 50 ? 'WARNING' : 'CRITICAL';
+  const riskScore = Math.max(5, Math.min(99, 100 - score));
+
+  return {
+    aircraftId: s.aircraftId,
+    sessionId: s.sessionId,
+    scenario: s.scenario,
+    tick: s.tick,
+    timestamp: new Date().toISOString(),
+    engineTemperature: Number(s.engineTemperature.toFixed(2)),
+    oilPressure: Number(s.oilPressure.toFixed(2)),
+    engineVibration: Number(s.engineVibration.toFixed(4)),
+    fuelFlow: Number(s.fuelFlow.toFixed(1)),
+    batteryVoltage: Number(s.batteryVoltage.toFixed(2)),
+    hydraulicPressure: Number(s.hydraulicPressure.toFixed(1)),
+    altitude: 36000,
+    airspeed: 485,
+    outsideTemperature: -52,
+    exhaustGasTemp: Number(s.exhaustGasTemp.toFixed(1)),
+    hydraulicTemperature: Number(s.hydraulicTemperature.toFixed(2)),
+    health: { score, status },
+    prediction:
+      s.tick % 10 === 0
+        ? {
+            riskScore,
+            riskLevel: status === 'CRITICAL' ? 'CRITICAL' : status === 'WARNING' ? 'HIGH' : 'LOW',
+            failureType: s.scenario,
+            estimatedRemainingHours: Math.max(12, Math.round(score * 8)),
+            recommendedAction:
+              status === 'HEALTHY'
+                ? 'Continue standard cruise monitoring.'
+                : `Schedule Addis MRO inspection for ${s.scenario.replace(/_/g, ' ').toLowerCase()}.`,
+          }
+        : null,
+  };
+}
+
 export const SimulationControlPanel: React.FC = () => {
-  const { fleet, selectedAircraftId, setSelectedAircraftId } = useFleetStore();
+  const fleet = useFleetStore((s) => s.fleet);
+  const selectedAircraftId = useFleetStore((s) => s.selectedAircraftId);
+  const setSelectedAircraftId = useFleetStore((s) => s.setSelectedAircraftId);
+  const handleSocketTelemetry = useFleetStore((s) => s.handleSocketTelemetry);
 
   const [selectedScenario, setSelectedScenario] = useState<ScenarioTypeBackend>('ENGINE_BEARING_DEGRADATION');
   const [speed, setSpeed] = useState<number>(10);
   const [simState, setSimState] = useState<'stopped' | 'starting' | 'running' | 'paused' | 'error'>('stopped');
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isLocalMode, setIsLocalMode] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>('Simulation Ready');
 
+  const localTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const localPhysicsRef = useRef<LocalSimPhysicsState | null>(null);
+
   const selectedAircraft = fleet.find((a) => a.id === selectedAircraftId) || fleet[0];
+
+  const clearLocalTimer = () => {
+    if (localTimerRef.current) {
+      clearInterval(localTimerRef.current);
+      localTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearLocalTimer();
+  }, []);
+
+  const runLocalInterval = (intervalSpeed: number) => {
+    clearLocalTimer();
+    const intervalMs = Math.max(100, Math.round(1000 / intervalSpeed));
+    localTimerRef.current = setInterval(() => {
+      if (!localPhysicsRef.current) return;
+      if (!useFleetStore.getState().isLiveSimulating) {
+        useFleetStore.setState({ isLiveSimulating: true });
+      }
+      const payload = stepLocalPhysics(localPhysicsRef.current);
+      handleSocketTelemetry(payload);
+    }, intervalMs);
+  };
+
+  const startLocalFallback = (scenario: ScenarioTypeBackend, simSpeed: number) => {
+    const state = createLocalSimState(selectedAircraft.id, scenario);
+    localPhysicsRef.current = state;
+    setIsLocalMode(true);
+    setSessionId(state.sessionId);
+    setSimState('running');
+    setStatusMessage(`Simulation RUNNING (Local Physics): ${scenario} (${simSpeed}x speed)`);
+    if (!useFleetStore.getState().isLiveSimulating) {
+      useFleetStore.setState({ isLiveSimulating: true });
+    }
+    handleSocketTelemetry(stepLocalPhysics(state));
+    runLocalInterval(simSpeed);
+  };
 
   const handleStart = async () => {
     setSimState('starting');
@@ -73,14 +243,24 @@ export const SimulationControlPanel: React.FC = () => {
     try {
       const res = await simulationApi.start(selectedAircraft.id, selectedScenario, speed);
       if (res.success && res.data) {
+        clearLocalTimer();
+        setIsLocalMode(false);
         setSessionId(res.data.sessionId);
         setSimState('running');
+        if (!useFleetStore.getState().isLiveSimulating) {
+          useFleetStore.setState({ isLiveSimulating: true });
+        }
         setStatusMessage(`Simulation RUNNING: ${selectedScenario} (${speed}x speed)`);
       } else {
         setSimState('error');
         setStatusMessage('Backend returned error starting simulation.');
       }
     } catch (err: any) {
+      // Automatically fall back to client-side physics simulation if backend is unreachable
+      if (!err?.response) {
+        startLocalFallback(selectedScenario, speed);
+        return;
+      }
       setSimState('error');
       setStatusMessage(err?.response?.data?.message || err?.message || 'Failed to start simulation session');
     }
@@ -88,6 +268,12 @@ export const SimulationControlPanel: React.FC = () => {
 
   const handlePause = async () => {
     if (!sessionId) return;
+    if (isLocalMode) {
+      clearLocalTimer();
+      setSimState('paused');
+      setStatusMessage('Simulation PAUSED (Local Physics)');
+      return;
+    }
     try {
       await simulationApi.pause(sessionId);
       setSimState('paused');
@@ -99,6 +285,12 @@ export const SimulationControlPanel: React.FC = () => {
 
   const handleResume = async () => {
     if (!sessionId) return;
+    if (isLocalMode) {
+      setSimState('running');
+      setStatusMessage(`Simulation RESUMED (Local Physics, ${speed}x speed)`);
+      runLocalInterval(speed);
+      return;
+    }
     try {
       await simulationApi.resume(sessionId);
       setSimState('running');
@@ -109,6 +301,15 @@ export const SimulationControlPanel: React.FC = () => {
   };
 
   const handleStop = async () => {
+    if (isLocalMode) {
+      clearLocalTimer();
+      localPhysicsRef.current = null;
+      setIsLocalMode(false);
+      setSimState('stopped');
+      setSessionId(null);
+      setStatusMessage('Simulation STOPPED');
+      return;
+    }
     if (!sessionId) return;
     try {
       await simulationApi.stop(sessionId);
@@ -120,9 +321,21 @@ export const SimulationControlPanel: React.FC = () => {
     }
   };
 
+  const handleSpeedChange = (newSpeed: number) => {
+    setSpeed(newSpeed);
+    if (isLocalMode && simState === 'running') {
+      runLocalInterval(newSpeed);
+      setStatusMessage(`Simulation RUNNING (Local Physics): ${selectedScenario} (${newSpeed}x speed)`);
+    }
+  };
+
   const handleChangeScenario = async (scenario: ScenarioTypeBackend) => {
     setSelectedScenario(scenario);
     if (simState === 'running' && selectedAircraft) {
+      if (isLocalMode) {
+        startLocalFallback(scenario, speed);
+        return;
+      }
       try {
         const res = await simulationApi.changeScenario(selectedAircraft.id, scenario, speed);
         if (res.success && res.data) {
@@ -135,6 +348,17 @@ export const SimulationControlPanel: React.FC = () => {
     }
   };
 
+  const statusBadgeClass =
+    simState === 'running'
+      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+      : simState === 'paused'
+      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
+      : simState === 'error'
+      ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30'
+      : simState === 'starting'
+      ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30'
+      : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30';
+
   return (
     <div className="glass-panel rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-6">
       {/* Header */}
@@ -146,7 +370,7 @@ export const SimulationControlPanel: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
               <span>Aircraft Telemetry Simulation Center</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/30 uppercase">
+              <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold border uppercase ${statusBadgeClass}`}>
                 {simState}
               </span>
             </h2>
@@ -157,8 +381,8 @@ export const SimulationControlPanel: React.FC = () => {
         </div>
 
         {/* Status indicator badge */}
-        <div className="flex items-center space-x-2">
-          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-bold">{statusMessage}</span>
+        <div className="flex items-center space-x-2 max-w-md">
+          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-bold text-right break-words">{statusMessage}</span>
         </div>
       </div>
 
@@ -190,7 +414,7 @@ export const SimulationControlPanel: React.FC = () => {
             {[1, 2, 5, 10, 20].map((s) => (
               <button
                 key={s}
-                onClick={() => setSpeed(s)}
+                onClick={() => handleSpeedChange(s)}
                 className={`flex-1 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
                   speed === s
                     ? 'bg-emerald-600 text-white shadow'

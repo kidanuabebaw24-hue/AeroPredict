@@ -43,3 +43,40 @@ export const env = {
   IS_PRODUCTION: optional('NODE_ENV', 'development') === 'production',
   IS_DEVELOPMENT: optional('NODE_ENV', 'development') === 'development',
 };
+
+const STATIC_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5174',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+];
+
+/**
+ * Checks whether an HTTP/WebSocket Origin is allowed.
+ * Supports comma-separated CLIENT_URL entries (ignoring trailing slashes),
+ * local dev origins, and *.vercel.app deployment domains.
+ */
+export function isAllowedCorsOrigin(origin?: string): boolean {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  const configured = env.CLIENT_URL.split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (configured.includes(normalized) || STATIC_ALLOWED_ORIGINS.includes(normalized)) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+}

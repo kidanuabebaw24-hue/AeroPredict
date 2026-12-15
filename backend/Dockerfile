@@ -13,7 +13,7 @@ WORKDIR /app
 COPY package*.json ./
 COPY prisma ./prisma/
 
-RUN npm ci --frozen-lockfile
+RUN npm ci
 
 # Copy source
 COPY . .
@@ -33,7 +33,7 @@ ENV NODE_ENV=production
 
 # Install only production dependencies
 COPY package*.json ./
-RUN npm ci --frozen-lockfile --omit=dev
+RUN npm ci --omit=dev
 
 # Copy compiled output
 COPY --from=builder /app/dist ./dist
@@ -47,6 +47,6 @@ USER nodejs
 EXPOSE 5000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-  CMD wget -qO- http://localhost:5000/health || exit 1
+  CMD sh -c 'wget -qO- http://localhost:${PORT:-5000}/health || exit 1'
 
 CMD ["node", "dist/server.js"]

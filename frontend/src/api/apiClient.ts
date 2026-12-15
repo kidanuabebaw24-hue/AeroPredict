@@ -4,7 +4,7 @@ const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL,
-  timeout: 15000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -20,7 +20,7 @@ async function getOrFetchToken(): Promise<string | null> {
     authPromise = axios.post(`${baseURL}/auth/login`, {
       email: 'admin@aeropredict.dev',
       password: 'AeroPredict2026!',
-    }, { timeout: 4000 })
+    }, { timeout: 25000 })
       .then((res) => {
         const token = res.data?.data?.token;
         if (token) {
