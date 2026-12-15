@@ -1,0 +1,186 @@
+import React, { useState } from 'react';
+import { 
+  FileSpreadsheet, 
+  FileText, 
+  Download, 
+  CheckCircle2, 
+  ShieldCheck, 
+  Clock, 
+  Calendar,
+  Layers,
+  FileCheck
+} from 'lucide-react';
+import { useFleetStore } from '../store/useFleetStore';
+
+interface ReportTemplate {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  lastGenerated: string;
+  fileSize: string;
+  icon: any;
+}
+
+const REPORTS: ReportTemplate[] = [
+  {
+    id: 'REP-01',
+    title: 'Commercial Fleet Reliability & Health Audit Report',
+    category: 'Reliability Engineering',
+    description: 'Comprehensive 30-day assessment of overall fleet health scores, MTBF, and remaining useful life (RUL) distributions.',
+    lastGenerated: '2026-07-23 08:00 UTC',
+    fileSize: '4.2 MB',
+    icon: ShieldCheck
+  },
+  {
+    id: 'REP-02',
+    title: 'Monthly Predictive Maintenance Expense & ROI Analysis',
+    category: 'Financial Operations',
+    description: 'Financial analysis comparing scheduled predictive maintenance costs against unscheduled grounding event avoidances.',
+    lastGenerated: '2026-07-22 18:30 UTC',
+    fileSize: '2.8 MB',
+    icon: FileSpreadsheet
+  },
+  {
+    id: 'REP-03',
+    title: 'High-Frequency Sensor Anomaly & Calibration Audit',
+    category: 'Avionics Telemetry',
+    description: 'Detailed log of transducer drift, thermal variance spikes, and sensor recalibration schedules across 5,000 sensors.',
+    lastGenerated: '2026-07-23 12:15 UTC',
+    fileSize: '8.6 MB',
+    icon: Layers
+  },
+  {
+    id: 'REP-04',
+    title: 'FAA / EASA Regulatory Airworthiness Compliance Summary',
+    category: 'Compliance & Safety',
+    description: 'Official safety compliance documentation verifying airframe and engine borescope inspection protocol adherence.',
+    lastGenerated: '2026-07-20 10:00 UTC',
+    fileSize: '1.9 MB',
+    icon: FileCheck
+  }
+];
+
+export const ReportsPage: React.FC = () => {
+  const { fleet, sensors, predictions, maintenanceTasks } = useFleetStore();
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const downloadFile = (id: string, format: 'PDF' | 'Excel' | 'CSV') => {
+    setDownloadingId(`${id}-${format}`);
+
+    setTimeout(() => {
+      let content = '';
+      let mimeType = 'text/plain';
+      let extension = 'txt';
+
+      if (format === 'CSV') {
+        mimeType = 'text/csv';
+        extension = 'csv';
+        content = 'ReportID,TailNumber,Model,Airline,HealthScore,RiskLevel,RUL_Hours\n' +
+          fleet.map(a => `${id},${a.tailNumber},${a.model},${a.airline},${a.healthScore},${a.riskLevel},${a.remainingFlightHours}`).join('\n');
+      } else if (format === 'Excel') {
+        mimeType = 'application/vnd.ms-excel';
+        extension = 'csv';
+        content = `AeroPredict AI Enterprise Report Export [${id}]\nGenerated: ${new Date().toISOString()}\n\n` +
+          'Aircraft ID,Tail Number,Model,Airline,Health Score,Risk Level,Remaining Flight Hours\n' +
+          fleet.map(a => `${a.id},${a.tailNumber},${a.model},${a.airline},${a.healthScore},${a.riskLevel},${a.remainingFlightHours}`).join('\n');
+      } else {
+        // PDF format summary text
+        mimeType = 'text/plain';
+        extension = 'pdf';
+        content = `=== AEROPREDICT AI OFFICIAL REPORT SUMMARY ===\n` +
+          `Report ID: ${id}\nDate Generated: ${new Date().toUTCString()}\n` +
+          `Total Fleet: ${fleet.length} Units\n` +
+          `Active Predictions: ${predictions.length}\n` +
+          `Work Orders: ${maintenanceTasks.length}\n\n` +
+          `CONFIDENTIAL - FOR INTERNAL AEROSPACE USE ONLY.`;
+      }
+
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `AeroPredict_${id}_${Date.now()}.${extension}`;
+      link.click();
+
+      setDownloadingId(null);
+    }, 800);
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <FileSpreadsheet className="w-6 h-6 text-blue-500" />
+            <span>Automated Enterprise Compliance & Reliability Reports</span>
+          </h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+            Generate and export airworthiness audits, ROI analytics, and telemetry logs in PDF, Excel, and CSV formats.
+          </p>
+        </div>
+      </div>
+
+      {/* Grid of Report Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {REPORTS.map((report) => {
+          const Icon = report.icon;
+
+          return (
+            <div
+              key={report.id}
+              className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between"
+            >
+              <div className="space-y-3">
+                <div className="flex items-start justify-between">
+                  <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20 text-blue-600 dark:text-blue-400">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <span className="text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 font-semibold">
+                    {report.category}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    {report.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1 font-medium">
+                    {report.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800/80">
+                <div className="flex justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                  <span>Last Generated: <strong className="text-slate-800 dark:text-slate-200">{report.lastGenerated}</strong></span>
+                  <span>Size: {report.fileSize}</span>
+                </div>
+
+                {/* Export Buttons */}
+                <div className="flex items-center space-x-2 pt-1">
+                  {(['PDF', 'Excel', 'CSV'] as const).map((fmt) => {
+                    const isDownloading = downloadingId === `${report.id}-${fmt}`;
+
+                    return (
+                      <button
+                        key={fmt}
+                        onClick={() => downloadFile(report.id, fmt)}
+                        disabled={isDownloading}
+                        className="flex-1 py-2 px-3 bg-slate-100 dark:bg-slate-900 hover:bg-blue-500/10 border border-slate-300 dark:border-slate-800 hover:border-blue-500/40 text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-white rounded-xl text-xs font-semibold font-mono flex items-center justify-center space-x-1.5 transition-all shadow-sm"
+                      >
+                        <Download className={`w-3.5 h-3.5 ${isDownloading ? 'animate-bounce text-blue-500' : ''}`} />
+                        <span>{isDownloading ? 'Exporting...' : fmt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & coverage
+logs/
+*.log
+coverage/
+
+# Prisma temp files
+prisma/migrations/*.sql.tmp
+
+# OS / Editor files
+.DS_Store
+Thumbs.db

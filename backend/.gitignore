@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.tsbuildinfo
+coverage/
+logs/
+*.log
+prisma/migrations/*.sql.tmp
