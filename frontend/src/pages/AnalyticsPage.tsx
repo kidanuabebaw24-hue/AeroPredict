@@ -1,0 +1,91 @@
+import React from 'react';
+import { useFleetStore } from '../store/useFleetStore';
+import { 
+  MonthlyFailuresChart, 
+  ComponentFailureDistributionChart, 
+  MaintenanceCostSavingsChart, 
+  RadarAccuracyChart 
+} from '../components/charts/AnalyticsCharts';
+import { MetricCard } from '../components/ui/MetricCard';
+import { 
+  BarChart3, 
+  TrendingUp, 
+  DollarSign, 
+  ShieldCheck, 
+  Target, 
+  Zap 
+} from 'lucide-react';
+
+export const AnalyticsPage: React.FC = () => {
+  const { metrics } = useFleetStore();
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center space-x-2">
+            <BarChart3 className="w-6 h-6 text-blue-500" />
+            <span>Executive Business Intelligence & Reliability Analytics</span>
+          </h1>
+          <p className="text-xs text-slate-400">
+            Deep statistical breakdown of AI model accuracy, component failure curves, and operational cost savings.
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-2 text-xs font-mono bg-blue-500/10 px-3.5 py-2 rounded-xl border border-blue-500/20 text-blue-400">
+          <Zap className="w-4 h-4" />
+          <span>YTD SAVINGS: <strong>$2.64M</strong></span>
+        </div>
+      </div>
+
+      {/* Top BI Key Performance Indicators */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <MetricCard
+          title="Fleet Availability"
+          value={`${metrics.fleetAvailabilityPercent}%`}
+          icon={ShieldCheck}
+          trend={+1.4}
+          sparklineData={[92, 93, 93, 94, 94, 94.6, 94.6]}
+          accentColor="emerald"
+          subtitle="Target: 95.0%"
+        />
+        <MetricCard
+          title="Prediction Accuracy"
+          value={`${metrics.predictionAccuracyPercent}%`}
+          icon={Target}
+          trend={+0.8}
+          sparklineData={[96, 97, 97, 98, 98, 98.4, 98.4]}
+          accentColor="blue"
+          subtitle="Ensemble neural model"
+        />
+        <MetricCard
+          title="Average Fleet Health"
+          value={`${metrics.overallHealthScore}%`}
+          icon={TrendingUp}
+          trend={+3.2}
+          sparklineData={[82, 83, 84, 85, 86, 87, 87]}
+          accentColor="amber"
+          subtitle="50 Aircraft index"
+        />
+        <MetricCard
+          title="Cost Avoidance YTD"
+          value="$2.64M"
+          icon={DollarSign}
+          trend={+12.5}
+          sparklineData={[1.2, 1.5, 1.8, 2.1, 2.4, 2.64, 2.64]}
+          accentColor="emerald"
+          subtitle="Unscheduled avoidances"
+        />
+      </div>
+
+      {/* 2x2 Grid of BI Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <MonthlyFailuresChart />
+        <ComponentFailureDistributionChart />
+        <MaintenanceCostSavingsChart />
+        <RadarAccuracyChart />
+      </div>
+    </div>
+  );
+};
