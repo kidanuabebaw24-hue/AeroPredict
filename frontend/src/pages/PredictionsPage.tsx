@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useFleetStore } from '../store/useFleetStore';
-import { AiPrediction } from '../types/fleet';
+import { AiPrediction, SUBSYSTEM_CATEGORY_OPTIONS } from '../types/fleet';
+import { subsystemsMatch } from '../api/adapters';
 import { Badge } from '../components/ui/Badge';
 import { ExplainableAiPanel } from '../components/xai/ExplainableAiPanel';
 import { 
@@ -27,7 +28,8 @@ export const PredictionsPage: React.FC = () => {
 
   const filteredPredictions = predictions.filter((p) => {
     const matchesRisk = riskFilter === 'ALL' || p.riskLevel === riskFilter;
-    const matchesComp = componentFilter === 'ALL' || p.component === componentFilter;
+    const matchesComp =
+      componentFilter === 'ALL' || subsystemsMatch(p.component, componentFilter);
     const matchesSearch =
       searchQuery === '' ||
       p.tailNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -93,12 +95,12 @@ export const PredictionsPage: React.FC = () => {
                 onChange={(e) => setComponentFilter(e.target.value)}
                 className="w-full sm:flex-1 min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium cursor-pointer"
               >
-                <option value="ALL">All Components</option>
-                <option value="Engine">Engine</option>
-                <option value="Hydraulic">Hydraulic</option>
-                <option value="Landing Gear">Landing Gear</option>
-                <option value="Electrical System">Electrical</option>
-                <option value="Fuel System">Fuel System</option>
+                <option value="ALL">All Subsystems</option>
+                {SUBSYSTEM_CATEGORY_OPTIONS.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -151,12 +153,19 @@ export const PredictionsPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium pt-1 border-t border-slate-200 dark:border-slate-800/40 flex items-center justify-between gap-2">
+                      <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium pt-1 border-t border-slate-200 dark:border-slate-800/40 flex flex-wrap items-center justify-between gap-2">
                         <span className="truncate">Est Failure Date: {pred.predictedFailureDate}</span>
-                        <span className="inline-flex items-center space-x-1 text-blue-600 dark:text-blue-400 shrink-0 font-mono text-[10px] font-bold">
-                          <span className="lg:hidden">{isSelected ? 'XAI Open' : 'Inspect'}</span>
-                          <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'rotate-90 lg:rotate-0' : ''}`} />
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {(pred.workOrderCode || (pred.maintenanceStatus && pred.maintenanceStatus !== 'NO_ACTION')) && (
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono text-[10px] font-bold">
+                              {pred.workOrderCode ? `${pred.workOrderCode} (${pred.workOrderStatus || pred.maintenanceStatus})` : pred.maintenanceStatus}
+                            </span>
+                          )}
+                          <span className="inline-flex items-center space-x-1 text-blue-600 dark:text-blue-400 font-mono text-[10px] font-bold">
+                            <span className="lg:hidden">{isSelected ? 'XAI Open' : 'Inspect'}</span>
+                            <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'rotate-90 lg:rotate-0' : ''}`} />
+                          </span>
+                        </div>
                       </div>
                     </div>
 

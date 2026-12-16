@@ -62,7 +62,7 @@ const REPORTS: ReportTemplate[] = [
 ];
 
 export const ReportsPage: React.FC = () => {
-  const { fleet, sensors, predictions, maintenanceTasks } = useFleetStore();
+  const { fleet, predictions, maintenanceTasks, auditLogs } = useFleetStore();
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const downloadFile = (id: string, format: 'PDF' | 'Excel' | 'CSV') => {
@@ -76,8 +76,11 @@ export const ReportsPage: React.FC = () => {
       if (format === 'CSV') {
         mimeType = 'text/csv';
         extension = 'csv';
-        content = 'ReportID,TailNumber,Model,Airline,HealthScore,RiskLevel,RUL_Hours\n' +
-          fleet.map(a => `${id},${a.tailNumber},${a.model},${a.airline},${a.healthScore},${a.riskLevel},${a.remainingFlightHours}`).join('\n');
+        content =
+          'RecordType,CodeOrTail,ModelOrSubsystem,PriorityOrAirline,StatusOrHealth,Extra\n' +
+          fleet.map(a => `AIRCRAFT,${a.tailNumber},${a.model},${a.airline},${a.healthScore}%,RUL_${a.remainingFlightHours}h`).join('\n') +
+          '\n' +
+          maintenanceTasks.map(w => `WORK_ORDER,${w.taskCode},${w.component},${w.priority},${w.status},${w.tailNumber}`).join('\n');
       } else if (format === 'Excel') {
         mimeType = 'application/vnd.ms-excel';
         extension = 'csv';
@@ -181,6 +184,51 @@ export const ReportsPage: React.FC = () => {
             </div>
           );
         })}
+      </div>
+
+      {/* Live MRO & Compliance Audit Trail (Synced from Backend) */}
+      <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+              <FileCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span>Real-Time MRO Work Order & Compliance Audit History</span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Immutable ledger of subsystem work order creations, status transitions, and resolution verifications.
+            </p>
+          </div>
+          <span className="text-xs font-mono text-slate-500">
+            {auditLogs.length} Audit Events • {maintenanceTasks.length} Work Orders
+          </span>
+        </div>
+
+        {auditLogs.length === 0 ? (
+          <div className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+            No recent audit trail events recorded yet. Create or update a work order to log traceability events.
+          </div>
+        ) : (
+          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            {auditLogs.slice(0, 15).map((log) => (
+              <div
+                key={log.id}
+                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <div className="font-mono font-bold text-slate-900 dark:text-white">
+                    {log.action} <span className="text-blue-600 dark:text-blue-400">[{log.resource}]</span>
+                  </div>
+                  <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate">
+                    {log.details ? JSON.stringify(log.details) : log.resourceId || 'System Event'}
+                  </div>
+                </div>
+                <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                  {new Date(log.createdAt).toISOString().replace('T', ' ').slice(0, 19)} UTC
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -16,6 +16,13 @@ export const predictionApi = {
     const response = await apiClient.post<ApiResponse<PredictionBackend & { savedPrediction?: PredictionBackend }>>(`/predictions/run/${aircraftId}`);
     return response.data;
   },
+
+  async updateMaintenanceStatus(id: string, maintenanceStatus: string) {
+    const response = await apiClient.patch<ApiResponse<PredictionBackend>>(`/predictions/${id}/maintenance-status`, {
+      maintenanceStatus,
+    });
+    return response.data;
+  },
 };
 
 export default predictionApi;

@@ -5,15 +5,28 @@ export type AirlineName =
   | 'Ethiopian Cargo & Logistics'
   | 'Star Alliance Partner';
 
-export type SubsystemName = 
-  | 'Engine'
-  | 'Hydraulic'
-  | 'Fuel System'
-  | 'Landing Gear'
-  | 'Electrical System'
-  | 'Avionics'
-  | 'Battery'
-  | 'Tail Controls';
+export const SUBSYSTEM_CATEGORY_OPTIONS = [
+  'Engine',
+  'Hydraulic System',
+  'Fuel System',
+  'Electrical System',
+  'Landing Gear',
+  'Flight Control System',
+  'Avionics',
+  'Environmental Control System',
+  'Battery',
+  'Tail Controls',
+] as const;
+
+export type SubsystemName = (typeof SUBSYSTEM_CATEGORY_OPTIONS)[number] | 'Hydraulic';
+
+export type PredictionMaintenanceStatus =
+  | 'NO_ACTION'
+  | 'WORK_ORDER_CREATED'
+  | 'MAINTENANCE_IN_PROGRESS'
+  | 'INSPECTION_COMPLETED'
+  | 'RESOLVED'
+  | 'CLOSED';
 
 export interface SubsystemHealth {
   id: string;
@@ -35,6 +48,7 @@ export interface Aircraft {
   airline: AirlineName;
   healthScore: number; // 0 - 100
   riskLevel: RiskLevel;
+  aircraftStatus?: 'ACTIVE' | 'MAINTENANCE' | 'GROUNDED' | 'RETIRED';
   lastMaintenance: string; // YYYY-MM-DD
   nextScheduledMaintenance: string;
   remainingFlightHours: number; // RUL
@@ -85,6 +99,7 @@ export interface AiPrediction {
   model: AircraftModel;
   airline: AirlineName;
   component: SubsystemName;
+  componentId?: string;
   failureProbability: number;
   remainingUsefulLife: number;
   confidenceScore: number;
@@ -94,6 +109,10 @@ export interface AiPrediction {
   explainableFeatures: XAiFeatureContribution[];
   anomalyScore: number;
   predictionDate: string;
+  maintenanceStatus?: PredictionMaintenanceStatus;
+  workOrderId?: string;
+  workOrderCode?: string;
+  workOrderStatus?: string;
 }
 
 export interface MaintenanceTask {
@@ -104,14 +123,23 @@ export interface MaintenanceTask {
   model: AircraftModel;
   airline: AirlineName;
   component: SubsystemName;
+  componentId?: string;
+  componentName?: string;
+  predictionId?: string;
+  alertId?: string;
   taskDescription: string;
+  recommendedAction?: string;
   technician: string;
   estimatedCost: number;
   priority: 'Low' | 'Medium' | 'High' | 'Critical';
   dueDate: string;
+  completedDate?: string;
+  createdAt?: string;
   status: 'Upcoming' | 'In Progress' | 'Completed' | 'Deferred';
+  rawStatus?: string;
   hangarLocation: string;
   estimatedDurationHours: number;
+  notes?: string;
 }
 
 export interface FleetAlert {
@@ -119,6 +147,7 @@ export interface FleetAlert {
   aircraftId: string;
   tailNumber: string;
   component: SubsystemName;
+  componentId?: string;
   severity: 'Critical' | 'Warning' | 'Info' | 'Resolved';
   title: string;
   description: string;
@@ -126,6 +155,10 @@ export interface FleetAlert {
   timestamp: string;
   acknowledged: boolean;
   recommendedAction: string;
+  maintenanceStatus?: PredictionMaintenanceStatus;
+  workOrderId?: string;
+  workOrderCode?: string;
+  workOrderStatus?: string;
 }
 
 export interface FleetMetricsSummary {
@@ -134,11 +167,70 @@ export interface FleetMetricsSummary {
   healthyCount: number;
   warningCount: number;
   criticalCount: number;
+  aircraftRequiringMaintenance?: number;
   activeAlerts: number;
   predictionsTodayCount: number;
   maintenanceTasksCount: number;
+  totalWorkOrders?: number;
+  openWorkOrders?: number;
+  inProgressWorkOrders?: number;
+  completedWorkOrders?: number;
+  criticalMaintenanceCount?: number;
   fleetAvailabilityPercent: number;
   predictionAccuracyPercent: number;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: string;
+  isRead: boolean;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  resource: string;
+  resourceId?: string;
+  details?: Record<string, unknown>;
+  createdAt: string;
+  user?: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+  };
+}
+
+export interface ReliabilityAnalyticsData {
+  workOrders: {
+    open: number;
+    inProgress: number;
+    completed: number;
+    cancelled: number;
+    total: number;
+  };
+  totalEstimatedCost: number;
+  completedCost: number;
+  predictionsCount: number;
+  mitigatedPredictions: number;
+  openAlertsCount: number;
+  subsystemDistribution: Array<{ name: string; value: number; color: string }>;
+}
+
+export interface PendingWorkOrderDraft {
+  aircraftId: string;
+  component: SubsystemName;
+  componentId?: string;
+  predictionId?: string;
+  alertId?: string;
+  description: string;
+  recommendedAction?: string;
+  priority: 'Low' | 'Medium' | 'High' | 'Critical';
+  maintenanceType?: 'SCHEDULED' | 'UNSCHEDULED' | 'PREDICTIVE' | 'CORRECTIVE';
 }
 
 export interface TimeSeriesSensorPoint {

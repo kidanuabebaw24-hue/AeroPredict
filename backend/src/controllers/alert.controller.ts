@@ -1,8 +1,26 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma, withDb } from '../config/prisma';
-import { NotFoundError } from '../utils/errors';
 import { sendSuccess } from '../utils/response';
 import { MOCK_ALERTS } from '../data/mockData';
+import { emitSyncEvent } from '../websocket/socket';
+
+const ALERT_INCLUDE = {
+  aircraft: { select: { registration: true, tailNumber: true, model: true } },
+  component: { select: { id: true, name: true, type: true } },
+  maintenanceRecords: {
+    orderBy: { createdAt: 'desc' as const },
+    take: 5,
+    select: {
+      id: true,
+      taskCode: true,
+      status: true,
+      priority: true,
+      subsystemCategory: true,
+      technician: true,
+      scheduledDate: true,
+    },
+  },
+};
 
 export async function listAlerts(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -17,7 +35,7 @@ export async function listAlerts(req: Request, res: Response, next: NextFunction
         },
         orderBy: { createdAt: 'desc' },
         take: parseInt(limit),
-        include: { aircraft: { select: { registration: true, tailNumber: true, model: true } } },
+        include: ALERT_INCLUDE,
       }));
       sendSuccess(res, alerts);
     } catch {
@@ -41,7 +59,9 @@ export async function acknowledgeAlert(req: Request, res: Response, next: NextFu
         const updated = await withDb(() => prisma.alert.update({
           where: { id: req.params.id },
           data: { status: 'ACKNOWLEDGED' },
+          include: ALERT_INCLUDE,
         }));
+        emitSyncEvent('alert:updated', updated, updated.aircraftId);
         sendSuccess(res, updated, 'Alert acknowledged');
         return;
       }
@@ -51,7 +71,10 @@ export async function acknowledgeAlert(req: Request, res: Response, next: NextFu
 
     // Mock / Simulated alert fallback
     const mock = MOCK_ALERTS.find(a => a.id === req.params.id);
-    sendSuccess(res, { id: req.params.id, ...(mock ?? {}), status: 'ACKNOWLEDGED' }, 'Alert acknowledged');
+    if (mock) mock.status = 'ACKNOWLEDGED';
+    const payload = { id: req.params.id, ...(mock ?? {}), status: 'ACKNOWLEDGED' };
+    emitSyncEvent('alert:updated', payload, mock?.aircraftId);
+    sendSuccess(res, payload, 'Alert acknowledged');
   } catch (err) {
     next(err);
   }
@@ -64,8 +87,15 @@ export async function resolveAlert(req: Request, res: Response, next: NextFuncti
       if (alert) {
         const updated = await withDb(() => prisma.alert.update({
           where: { id: req.params.id },
-          data: { status: 'RESOLVED', resolvedAt: new Date() },
+          data: {
+            status: 'RESOLVED',
+            maintenanceStatus: 'RESOLVED',
+            resolvedAt: new Date(),
+          },
+          include: ALERT_INCLUDE,
         }));
+        emitSyncEvent('alert:updated', updated, updated.aircraftId);
+        emitSyncEvent('dashboard:updated', { reason: 'alert:resolved', alertId: updated.id });
         sendSuccess(res, updated, 'Alert resolved');
         return;
       }
@@ -75,7 +105,14 @@ export async function resolveAlert(req: Request, res: Response, next: NextFuncti
 
     // Mock / Simulated alert fallback
     const mock = MOCK_ALERTS.find(a => a.id === req.params.id);
-    sendSuccess(res, { id: req.params.id, ...(mock ?? {}), status: 'RESOLVED', resolvedAt: new Date() }, 'Alert resolved');
+    if (mock) {
+      mock.status = 'RESOLVED';
+      mock.maintenanceStatus = 'RESOLVED';
+      mock.resolvedAt = new Date();
+    }
+    const payload = { id: req.params.id, ...(mock ?? {}), status: 'RESOLVED', maintenanceStatus: 'RESOLVED', resolvedAt: new Date() };
+    emitSyncEvent('alert:updated', payload, mock?.aircraftId);
+    sendSuccess(res, payload, 'Alert resolved');
   } catch (err) {
     next(err);
   }

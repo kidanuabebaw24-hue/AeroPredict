@@ -13,6 +13,7 @@ import { runPrediction } from '../services/predictionService';
 import { createInitialState, ScenarioType, tick } from './engine';
 import { env } from '../config/env';
 import { logger } from '../utils/logger';
+import { normalizeSubsystemCategory } from '../utils/subsystems';
 import { randomUUID } from 'crypto';
 
 interface ActiveSimulation {
@@ -251,9 +252,11 @@ async function tickSimulation(sessionId: string): Promise<void> {
     });
 
     if (predResult.riskScore > 20) {
+      const subsystemCategory = normalizeSubsystemCategory(predResult.failureType) || 'Engine';
       prediction = await withDb(() => prisma.prediction.create({
         data: {
           aircraftId: s.aircraftId,
+          subsystemCategory,
           riskScore: predResult.riskScore,
           riskLevel: predResult.riskLevel,
           failureType: predResult.failureType,

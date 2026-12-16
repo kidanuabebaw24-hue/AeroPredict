@@ -110,6 +110,15 @@ enum PredictionRiskLevel {
   CRITICAL
 }
 
+enum PredictionMaintenanceStatus {
+  NO_ACTION
+  WORK_ORDER_CREATED
+  MAINTENANCE_IN_PROGRESS
+  INSPECTION_COMPLETED
+  RESOLVED
+  CLOSED
+}
+
 // ─── Models ───────────────────────────────────────────────────
 
 model User {
@@ -280,6 +289,7 @@ model Prediction {
   id                     String              @id @default(cuid())
   aircraftId             String              @map("aircraft_id")
   componentId            String?             @map("component_id")
+  subsystemCategory      String?             @map("subsystem_category")
   riskScore              Float               @map("risk_score")           // 0-100
   riskLevel              PredictionRiskLevel @map("risk_level")
   failureType            String              @map("failure_type")
@@ -292,71 +302,88 @@ model Prediction {
   sensorSnapshot         Json                @map("sensor_snapshot")       // raw sensor values at time of prediction
   modelVersion           String              @default("rule-based-v1") @map("model_version")
   isAcknowledged         Boolean             @default(false) @map("is_acknowledged")
+  maintenanceStatus      PredictionMaintenanceStatus @default(NO_ACTION) @map("maintenance_status")
   createdAt              DateTime            @default(now()) @map("created_at")
 
-  aircraft   Aircraft           @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
-  component  AircraftComponent? @relation(fields: [componentId], references: [id])
+  aircraft           Aircraft           @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  component          AircraftComponent? @relation(fields: [componentId], references: [id])
+  maintenanceRecords MaintenanceRecord[]
 
   @@index([aircraftId])
   @@index([riskLevel])
+  @@index([maintenanceStatus])
   @@index([createdAt])
   @@map("predictions")
 }
 
 model MaintenanceRecord {
-  id              String              @id @default(cuid())
-  aircraftId      String              @map("aircraft_id")
-  componentId     String?             @map("component_id")
-  maintenanceType MaintenanceType     @map("maintenance_type")
-  description     String
-  technician      String?
-  technicianId    String?             @map("technician_id")
-  priority        MaintenancePriority @default(MEDIUM)
-  status          MaintenanceStatus   @default(PENDING)
-  scheduledDate   DateTime            @map("scheduled_date")
-  completedDate   DateTime?           @map("completed_date")
-  estimatedHours  Float?              @map("estimated_hours")
-  actualHours     Float?              @map("actual_hours")
-  estimatedCost   Float?              @map("estimated_cost")
-  actualCost      Float?              @map("actual_cost")
-  notes           String?
-  hangarLocation  String?             @map("hangar_location")
-  taskCode        String?             @unique @map("task_code")
-  createdAt       DateTime            @default(now()) @map("created_at")
-  updatedAt       DateTime            @updatedAt @map("updated_at")
+  id                String              @id @default(cuid())
+  aircraftId        String              @map("aircraft_id")
+  componentId       String?             @map("component_id")
+  subsystemCategory String?             @map("subsystem_category")
+  predictionId      String?             @map("prediction_id")
+  alertId           String?             @map("alert_id")
+  maintenanceType   MaintenanceType     @map("maintenance_type")
+  description       String
+  recommendedAction String?             @map("recommended_action")
+  technician        String?
+  technicianId      String?             @map("technician_id")
+  priority          MaintenancePriority @default(MEDIUM)
+  status            MaintenanceStatus   @default(PENDING)
+  scheduledDate     DateTime            @map("scheduled_date")
+  completedDate     DateTime?           @map("completed_date")
+  estimatedHours    Float?              @map("estimated_hours")
+  actualHours       Float?              @map("actual_hours")
+  estimatedCost     Float?              @map("estimated_cost")
+  actualCost        Float?              @map("actual_cost")
+  notes             String?
+  hangarLocation    String?             @map("hangar_location")
+  taskCode          String?             @unique @map("task_code")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
 
-  aircraft    Aircraft           @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
-  component   AircraftComponent? @relation(fields: [componentId], references: [id])
-  createdBy   User?              @relation(fields: [technicianId], references: [id])
+  aircraft   Aircraft           @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  component  AircraftComponent? @relation(fields: [componentId], references: [id])
+  prediction Prediction?        @relation(fields: [predictionId], references: [id], onDelete: SetNull)
+  alert      Alert?             @relation(fields: [alertId], references: [id], onDelete: SetNull)
+  createdBy  User?              @relation(fields: [technicianId], references: [id])
 
   @@index([aircraftId])
+  @@index([componentId])
+  @@index([subsystemCategory])
+  @@index([predictionId])
+  @@index([alertId])
   @@index([status])
   @@index([priority])
   @@map("maintenance_records")
 }
 
 model Alert {
-  id           String        @id @default(cuid())
-  aircraftId   String        @map("aircraft_id")
-  componentId  String?       @map("component_id")
-  type         String        // e.g. "SENSOR_THRESHOLD", "PREDICTION_RISK"
-  severity     AlertSeverity
-  title        String
-  message      String
-  sensorValue  Float?        @map("sensor_value")
-  threshold    Float?
-  sensorName   String?       @map("sensor_name")
-  status       AlertStatus   @default(OPEN)
-  resolvedAt   DateTime?     @map("resolved_at")
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
+  id                String                      @id @default(cuid())
+  aircraftId        String                      @map("aircraft_id")
+  componentId       String?                     @map("component_id")
+  subsystemCategory String?                     @map("subsystem_category")
+  type              String                      // e.g. "SENSOR_THRESHOLD", "PREDICTION_RISK"
+  severity          AlertSeverity
+  title             String
+  message           String
+  sensorValue       Float?                      @map("sensor_value")
+  threshold         Float?
+  sensorName        String?                     @map("sensor_name")
+  status            AlertStatus                 @default(OPEN)
+  maintenanceStatus PredictionMaintenanceStatus @default(NO_ACTION) @map("maintenance_status")
+  resolvedAt        DateTime?                   @map("resolved_at")
+  createdAt         DateTime                    @default(now()) @map("created_at")
+  updatedAt         DateTime                    @updatedAt @map("updated_at")
 
-  aircraft   Aircraft           @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
-  component  AircraftComponent? @relation(fields: [componentId], references: [id])
+  aircraft           Aircraft            @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  component          AircraftComponent?  @relation(fields: [componentId], references: [id])
+  maintenanceRecords MaintenanceRecord[]
 
   @@index([aircraftId])
   @@index([severity])
   @@index([status])
+  @@index([maintenanceStatus])
   @@index([createdAt])
   @@map("alerts")
 }

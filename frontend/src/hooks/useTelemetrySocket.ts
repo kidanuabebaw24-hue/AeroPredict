@@ -135,4 +135,67 @@ export function useTelemetrySocket(
   return { isConnected, latestData, socket: globalSocket };
 }
 
+export interface SyncEventHandlers {
+  onWorkOrderCreated?: (record: any) => void;
+  onWorkOrderUpdated?: (record: any) => void;
+  onPredictionUpdated?: (prediction: any) => void;
+  onAlertUpdated?: (alert: any) => void;
+  onAircraftUpdated?: (aircraft: any) => void;
+  onDashboardUpdated?: (payload: any) => void;
+  onNotificationCreated?: (notification: any) => void;
+}
+
+/**
+ * Subscribes to application-wide real-time maintenance, prediction, alert, and dashboard sync events.
+ * Uses a ref so listeners are attached once and cleaned up cleanly on unmount (no duplicate events).
+ */
+export function useSyncSocket(handlers: SyncEventHandlers) {
+  const handlersRef = useRef(handlers);
+
+  useEffect(() => {
+    handlersRef.current = handlers;
+  }, [handlers]);
+
+  useEffect(() => {
+    const socket = getGlobalSocket();
+    connectionCount++;
+
+    const handleWorkOrderCreated = (record: any) => handlersRef.current.onWorkOrderCreated?.(record);
+    const handleWorkOrderUpdated = (record: any) => handlersRef.current.onWorkOrderUpdated?.(record);
+    const handleWorkOrderStatusChanged = (payload: any) =>
+      handlersRef.current.onWorkOrderUpdated?.(payload?.workOrder ?? payload);
+    const handlePredictionUpdated = (pred: any) => handlersRef.current.onPredictionUpdated?.(pred);
+    const handleAlertUpdated = (alert: any) => handlersRef.current.onAlertUpdated?.(alert);
+    const handleAircraftUpdated = (ac: any) => handlersRef.current.onAircraftUpdated?.(ac);
+    const handleDashboardUpdated = (payload: any) => handlersRef.current.onDashboardUpdated?.(payload);
+    const handleNotificationCreated = (notif: any) => handlersRef.current.onNotificationCreated?.(notif);
+
+    socket.on('workorder:created', handleWorkOrderCreated);
+    socket.on('workorder:updated', handleWorkOrderUpdated);
+    socket.on('workorder:statusChanged', handleWorkOrderStatusChanged);
+    socket.on('prediction:maintenanceUpdated', handlePredictionUpdated);
+    socket.on('alert:updated', handleAlertUpdated);
+    socket.on('aircraft:maintenanceUpdated', handleAircraftUpdated);
+    socket.on('dashboard:updated', handleDashboardUpdated);
+    socket.on('notification:created', handleNotificationCreated);
+
+    return () => {
+      connectionCount--;
+      socket.off('workorder:created', handleWorkOrderCreated);
+      socket.off('workorder:updated', handleWorkOrderUpdated);
+      socket.off('workorder:statusChanged', handleWorkOrderStatusChanged);
+      socket.off('prediction:maintenanceUpdated', handlePredictionUpdated);
+      socket.off('alert:updated', handleAlertUpdated);
+      socket.off('aircraft:maintenanceUpdated', handleAircraftUpdated);
+      socket.off('dashboard:updated', handleDashboardUpdated);
+      socket.off('notification:created', handleNotificationCreated);
+
+      if (connectionCount === 0 && globalSocket) {
+        globalSocket.disconnect();
+        globalSocket = null;
+      }
+    };
+  }, []);
+}
+
 export default useTelemetrySocket;

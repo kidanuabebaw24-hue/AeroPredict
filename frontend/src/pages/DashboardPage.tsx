@@ -23,7 +23,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const { fleet, metrics, alerts, predictions, setSelectedAircraftId } = useFleetStore();
+  const { fleet, metrics, predictions, maintenanceTasks, setSelectedAircraftId } = useFleetStore();
 
   const [activeFlagshipIndex, setActiveFlagshipIndex] = useState<0 | 1>(0);
 
@@ -266,6 +266,64 @@ export const DashboardPage: React.FC = () => {
         />
       </div>
 
+      {/* Real-Time MRO Work Order KPI Row (Synced from Backend) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div
+          onClick={() => navigate('/maintenance')}
+          className="glass-panel rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-emerald-500/40 transition-all"
+        >
+          <span className="text-[10px] font-mono uppercase text-slate-500 block">Total Work Orders</span>
+          <span className="text-xl font-black font-mono text-slate-900 dark:text-white">
+            {metrics.totalWorkOrders ?? maintenanceTasks.length}
+          </span>
+        </div>
+        <div
+          onClick={() => navigate('/maintenance')}
+          className="glass-panel rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-emerald-500/40 transition-all"
+        >
+          <span className="text-[10px] font-mono uppercase text-slate-500 block">Open Work Orders</span>
+          <span className="text-xl font-black font-mono text-amber-600 dark:text-amber-400">
+            {metrics.openWorkOrders ?? maintenanceTasks.filter((t) => t.status === 'Upcoming').length}
+          </span>
+        </div>
+        <div
+          onClick={() => navigate('/maintenance')}
+          className="glass-panel rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-blue-500/40 transition-all"
+        >
+          <span className="text-[10px] font-mono uppercase text-slate-500 block">In Progress</span>
+          <span className="text-xl font-black font-mono text-blue-600 dark:text-blue-400">
+            {metrics.inProgressWorkOrders ?? maintenanceTasks.filter((t) => t.status === 'In Progress').length}
+          </span>
+        </div>
+        <div
+          onClick={() => navigate('/maintenance')}
+          className="glass-panel rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-emerald-500/40 transition-all"
+        >
+          <span className="text-[10px] font-mono uppercase text-slate-500 block">Completed WOs</span>
+          <span className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+            {metrics.completedWorkOrders ?? maintenanceTasks.filter((t) => t.status === 'Completed').length}
+          </span>
+        </div>
+        <div
+          onClick={() => navigate('/fleet')}
+          className="glass-panel rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-amber-500/40 transition-all"
+        >
+          <span className="text-[10px] font-mono uppercase text-slate-500 block">Requiring Maint.</span>
+          <span className="text-xl font-black font-mono text-amber-600 dark:text-amber-400">
+            {metrics.aircraftRequiringMaintenance ?? 0}
+          </span>
+        </div>
+        <div
+          onClick={() => navigate('/maintenance')}
+          className="glass-panel rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-red-500/40 transition-all"
+        >
+          <span className="text-[10px] font-mono uppercase text-slate-500 block">Critical Activity</span>
+          <span className="text-xl font-black font-mono text-red-600 dark:text-red-400">
+            {metrics.criticalMaintenanceCount ?? maintenanceTasks.filter((t) => t.priority === 'Critical' && t.status !== 'Completed').length}
+          </span>
+        </div>
+      </div>
+
       {/* Main Grid: Fleet Status & High Priority Anomaly Predictions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
         {/* Left Column: Immediate Attention Aircraft (2 cols) */}
@@ -374,6 +432,49 @@ export const DashboardPage: React.FC = () => {
                     </div>
                   </div>
                 ))}
+            </div>
+          </div>
+
+          {/* Latest Maintenance Activities (Synced) */}
+          <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+                <Wrench className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Latest Maintenance Activities</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => navigate('/maintenance')}
+                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 shrink-0"
+              >
+                Open MRO Queue
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {maintenanceTasks.slice(0, 4).map((wo) => (
+                <div
+                  key={wo.id}
+                  onClick={() => navigate('/maintenance')}
+                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-all space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 truncate">
+                      {wo.taskCode} • {wo.tailNumber}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 text-[10px] font-bold shrink-0">
+                      {wo.component}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300 line-clamp-1 font-medium">
+                    {wo.taskDescription}
+                  </p>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                    <span>{wo.priority} Priority</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">{wo.status}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

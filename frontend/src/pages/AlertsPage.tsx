@@ -17,7 +17,14 @@ import { useNavigate } from 'react-router-dom';
 
 export const AlertsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { alerts, acknowledgeAlert, setSelectedAircraftId } = useFleetStore();
+  const {
+    alerts,
+    maintenanceTasks,
+    acknowledgeAlert,
+    resolveAlert,
+    setSelectedAircraftId,
+    setPendingWorkOrderDraft,
+  } = useFleetStore();
 
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -87,6 +94,10 @@ export const AlertsPage: React.FC = () => {
         {filteredAlerts.map((alert) => {
           const isCritical = alert.severity === 'Critical';
           const isWarning = alert.severity === 'Warning';
+          const linkedWo =
+            maintenanceTasks.find((t) => (alert.workOrderId && t.id === alert.workOrderId) || t.alertId === alert.id);
+          const woCode = alert.workOrderCode || linkedWo?.taskCode;
+          const woStatus = alert.workOrderStatus || linkedWo?.status;
 
           return (
             <div key={alert.id} className="relative group">
@@ -119,6 +130,11 @@ export const AlertsPage: React.FC = () => {
                       <span>Tail: <strong className="text-slate-900 dark:text-white">{alert.tailNumber}</strong></span>
                       <span>• Component: <strong className="text-blue-600 dark:text-blue-400">{alert.component}</strong></span>
                       <span>• Time: {alert.timestamp} ({alert.date})</span>
+                      {woCode && (
+                        <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/20 font-bold text-[10px]">
+                          Work Order: {woCode} ({woStatus || alert.maintenanceStatus || 'OPEN'})
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -140,16 +156,54 @@ export const AlertsPage: React.FC = () => {
                       </span>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedAircraftId(alert.aircraftId);
-                        navigate('/maintenance');
-                      }}
-                      className="px-3 py-2 sm:py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition-all shadow"
-                    >
-                      Schedule Maintenance →
-                    </button>
+                    {alert.severity !== 'Resolved' && woStatus === 'Completed' && (
+                      <button
+                        type="button"
+                        onClick={() => resolveAlert(alert.id)}
+                        className="px-3 py-2 sm:py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all shadow"
+                      >
+                        Confirm Resolved
+                      </button>
+                    )}
+
+                    {woCode ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedAircraftId(alert.aircraftId);
+                          navigate('/maintenance');
+                        }}
+                        className="px-3 py-2 sm:py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-xl text-xs font-semibold transition-all border border-slate-300 dark:border-slate-700"
+                      >
+                        View {woCode} →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedAircraftId(alert.aircraftId);
+                          setPendingWorkOrderDraft({
+                            aircraftId: alert.aircraftId,
+                            component: alert.component,
+                            componentId: alert.componentId,
+                            alertId: alert.id,
+                            description: `${alert.title}: ${alert.description}`,
+                            recommendedAction: alert.recommendedAction,
+                            priority:
+                              alert.severity === 'Critical'
+                                ? 'Critical'
+                                : alert.severity === 'Warning'
+                                ? 'High'
+                                : 'Medium',
+                            maintenanceType: 'CORRECTIVE',
+                          });
+                          navigate('/maintenance');
+                        }}
+                        className="px-3 py-2 sm:py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition-all shadow"
+                      >
+                        Schedule Maintenance →
+                      </button>
+                    )}
                   </div>
                 </div>
 

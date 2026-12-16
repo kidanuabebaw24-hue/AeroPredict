@@ -9,6 +9,16 @@ import { isAllowedCorsOrigin } from '../config/env';
 import { setSocketServer } from '../simulator/manager';
 import { logger } from '../utils/logger';
 
+let sharedIo: SocketServer | null = null;
+
+export function emitSyncEvent(event: string, payload: unknown, aircraftId?: string): void {
+  if (!sharedIo) return;
+  sharedIo.emit(event, payload);
+  if (aircraftId) {
+    sharedIo.to(`aircraft:${aircraftId}`).emit(event, payload);
+  }
+}
+
 export function createSocketServer(httpServer: HttpServer): SocketServer {
   const io = new SocketServer(httpServer, {
     cors: {
@@ -48,6 +58,8 @@ export function createSocketServer(httpServer: HttpServer): SocketServer {
       timestamp: new Date().toISOString(),
     });
   });
+
+  sharedIo = io;
 
   // Register io with the simulation manager
   setSocketServer(io);

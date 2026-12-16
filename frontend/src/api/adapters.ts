@@ -23,6 +23,43 @@ import {
   SensorReadingBackend,
 } from './types';
 
+export function normalizeSubsystemLabel(raw?: string | null): SubsystemName {
+  if (!raw || !raw.trim()) return 'Engine';
+  const lower = raw.trim().toLowerCase();
+
+  if (lower.includes('hydraulic')) return 'Hydraulic System';
+  if (lower.includes('fuel')) return 'Fuel System';
+  if (lower.includes('electrical') || lower.includes('idg') || lower.includes('dc bus')) return 'Electrical System';
+  if (lower.includes('landing gear') || lower.includes('landing_gear') || lower.includes('brake') || lower.includes('strut')) return 'Landing Gear';
+  if (lower.includes('flight control') || lower.includes('flight_control') || lower.includes('actuator')) return 'Flight Control System';
+  if (lower.includes('environmental') || lower.includes('ecs') || lower.includes('cabin')) return 'Environmental Control System';
+  if (lower.includes('avionics')) return 'Avionics';
+  if (lower.includes('battery')) return 'Battery';
+  if (lower.includes('tail')) return 'Tail Controls';
+  if (
+    lower.includes('engine') ||
+    lower.includes('oilpressure') ||
+    lower.includes('oil_pressure') ||
+    lower.includes('vibration') ||
+    lower.includes('turbine') ||
+    lower.includes('propulsion')
+  ) {
+    return 'Engine';
+  }
+  return raw.trim() as SubsystemName;
+}
+
+export function subsystemsMatch(a?: string | null, b?: string | null): boolean {
+  if (!a || !b) return false;
+  const na = normalizeSubsystemLabel(a).toLowerCase();
+  const nb = normalizeSubsystemLabel(b).toLowerCase();
+  if (na === nb) return true;
+  const pair = new Set([na, nb]);
+  if (pair.has('hydraulic') && pair.has('hydraulic system')) return true;
+  if (pair.has('tail controls') && pair.has('flight control system')) return true;
+  return false;
+}
+
 export function scoreToRiskLevel(score: number): RiskLevel {
   if (score >= 80) return 'Healthy';
   if (score >= 50) return 'Warning';
@@ -76,6 +113,7 @@ export function mapBackendAircraftToFrontend(
     airline: (a.airline || 'Ethiopian Airlines') as AirlineName,
     healthScore: a.healthScore,
     riskLevel,
+    aircraftStatus: a.status,
     lastMaintenance: '2026-05-20',
     nextScheduledMaintenance: '2026-09-20',
     remainingFlightHours: topPred ? topPred.estimatedRemainingHours : Math.round(a.healthScore * 12),
@@ -103,13 +141,19 @@ export function mapBackendPredictionToFrontend(p: PredictionBackend): AiPredicti
       ? 'Warning'
       : 'Healthy';
 
+  const latestWo = p.maintenanceRecords?.[0];
+  const resolvedComponent = normalizeSubsystemLabel(
+    p.subsystemCategory || p.component?.name || p.component?.type || p.failureType
+  );
+
   return {
     id: p.id,
     aircraftId: p.aircraftId,
     tailNumber: p.aircraft?.tailNumber || p.aircraft?.registration || p.aircraftId,
     model: (p.aircraft?.model || 'A350-900') as AircraftModel,
     airline: 'Ethiopian Airlines',
-    component: (p.componentId || 'Engine') as SubsystemName,
+    component: resolvedComponent,
+    componentId: p.componentId,
     failureProbability: p.riskScore,
     remainingUsefulLife: p.estimatedRemainingHours,
     confidenceScore: p.confidence,
@@ -123,8 +167,12 @@ export function mapBackendPredictionToFrontend(p: PredictionBackend): AiPredicti
       impactValue: f.impactValue,
       direction: f.direction,
     })),
-    anomalyScore: p.riskScore / 100,
+    anomalyScore: Number((p.riskScore / 100).toFixed(2)),
     predictionDate: p.createdAt ? new Date(p.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+    maintenanceStatus: p.maintenanceStatus || (latestWo ? 'WORK_ORDER_CREATED' : 'NO_ACTION'),
+    workOrderId: latestWo?.id,
+    workOrderCode: latestWo?.taskCode,
+    workOrderStatus: latestWo?.status,
   };
 }
 
@@ -138,11 +186,17 @@ export function mapBackendAlertToFrontend(a: AlertBackend): FleetAlert {
       ? 'Warning'
       : 'Info';
 
+  const latestWo = a.maintenanceRecords?.[0];
+  const resolvedComponent = normalizeSubsystemLabel(
+    a.subsystemCategory || a.component?.name || a.component?.type || a.sensorName || a.title
+  );
+
   return {
     id: a.id,
     aircraftId: a.aircraftId,
     tailNumber: a.aircraft?.tailNumber || a.aircraft?.registration || a.aircraftId,
-    component: (a.sensorName || 'Engine') as SubsystemName,
+    component: resolvedComponent,
+    componentId: a.componentId,
     severity,
     title: a.title,
     description: a.message,
@@ -152,6 +206,10 @@ export function mapBackendAlertToFrontend(a: AlertBackend): FleetAlert {
       : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     acknowledged: a.status === 'ACKNOWLEDGED' || a.status === 'RESOLVED',
     recommendedAction: a.message,
+    maintenanceStatus: a.maintenanceStatus || (latestWo ? 'WORK_ORDER_CREATED' : 'NO_ACTION'),
+    workOrderId: latestWo?.id,
+    workOrderCode: latestWo?.taskCode,
+    workOrderStatus: latestWo?.status,
   };
 }
 
@@ -170,9 +228,13 @@ export function mapBackendMaintenanceToFrontend(m: MaintenanceRecordBackend): Ma
       ? 'In Progress'
       : m.status === 'COMPLETED'
       ? 'Completed'
-      : m.status === 'CANCELLED'
+      : m.status === 'DEFERRED' || m.status === 'CANCELLED'
       ? 'Deferred'
       : 'Upcoming';
+
+  const resolvedSubsystem = normalizeSubsystemLabel(
+    m.subsystemCategory || m.component?.name || m.component?.type
+  );
 
   return {
     id: m.id,
@@ -180,16 +242,25 @@ export function mapBackendMaintenanceToFrontend(m: MaintenanceRecordBackend): Ma
     aircraftId: m.aircraftId,
     tailNumber: m.aircraft?.tailNumber || m.aircraft?.registration || m.aircraftId,
     model: (m.aircraft?.model || 'A350-900') as AircraftModel,
-    airline: 'Ethiopian Airlines',
-    component: (m.component?.name || 'Engine') as SubsystemName,
+    airline: (m.aircraft?.airline || 'Ethiopian Airlines') as AirlineName,
+    component: resolvedSubsystem,
+    componentId: m.componentId || m.component?.id,
+    componentName: m.component?.name,
+    predictionId: m.predictionId,
+    alertId: m.alertId,
     taskDescription: m.description,
+    recommendedAction: m.recommendedAction,
     technician: m.technician,
     estimatedCost: m.estimatedCost || 15000,
     priority,
     dueDate: m.scheduledDate ? new Date(m.scheduledDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+    completedDate: m.completedDate ? new Date(m.completedDate).toISOString().split('T')[0] : undefined,
+    createdAt: m.createdAt ? new Date(m.createdAt).toISOString().split('T')[0] : undefined,
     status,
+    rawStatus: m.status,
     hangarLocation: m.hangarLocation || 'Addis Ababa MRO Hangar 1',
     estimatedDurationHours: m.estimatedHours || 8,
+    notes: m.notes,
   };
 }
 
@@ -223,9 +294,15 @@ export function mapBackendOverviewToFrontend(
     healthyCount: ov.healthyAircraft,
     warningCount: ov.warningAircraft,
     criticalCount: ov.criticalAircraft,
+    aircraftRequiringMaintenance: ov.aircraftRequiringMaintenance,
     activeAlerts: ov.activeAlerts ?? alertsCount,
     predictionsTodayCount: ov.predictionsTodayCount ?? predictionsCount,
     maintenanceTasksCount: ov.maintenanceTasks ?? tasksCount,
+    totalWorkOrders: ov.totalWorkOrders ?? tasksCount,
+    openWorkOrders: ov.openWorkOrders ?? 0,
+    inProgressWorkOrders: ov.inProgressWorkOrders ?? 0,
+    completedWorkOrders: ov.completedWorkOrders ?? 0,
+    criticalMaintenanceCount: ov.criticalMaintenanceCount ?? 0,
     fleetAvailabilityPercent: ov.fleetAvailabilityPercent ?? 95.0,
     predictionAccuracyPercent: 98.4,
   };

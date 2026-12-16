@@ -17,7 +17,10 @@ import {
 } from 'lucide-react';
 
 export const AnalyticsPage: React.FC = () => {
-  const { metrics } = useFleetStore();
+  const { metrics, reliabilityAnalytics, maintenanceTasks } = useFleetStore();
+  const totalWoCost = reliabilityAnalytics?.totalEstimatedCost ?? maintenanceTasks.reduce((s, t) => s + t.estimatedCost, 0);
+  const completedWos = reliabilityAnalytics?.workOrders?.completed ?? maintenanceTasks.filter((t) => t.status === 'Completed').length;
+  const totalWos = reliabilityAnalytics?.workOrders?.total ?? maintenanceTasks.length;
 
   return (
     <div className="space-y-6 md:space-y-8">
@@ -33,9 +36,9 @@ export const AnalyticsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs font-mono bg-blue-500/10 px-3.5 py-2 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400 self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono bg-blue-500/10 px-3.5 py-2 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400 self-start sm:self-auto shrink-0">
           <Zap className="w-4 h-4 shrink-0" />
-          <span>YTD SAVINGS: <strong>$2.64M</strong></span>
+          <span>WORK ORDERS: <strong>{totalWos} ({completedWos} Completed)</strong> • EST COST: <strong>${totalWoCost.toLocaleString()}</strong></span>
         </div>
       </div>
 

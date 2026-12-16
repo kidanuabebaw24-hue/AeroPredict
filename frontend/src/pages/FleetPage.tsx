@@ -19,6 +19,7 @@ export const FleetPage: React.FC = () => {
   const navigate = useNavigate();
   const { 
     fleet, 
+    maintenanceTasks,
     searchQuery, 
     setSearchQuery, 
     setSelectedAircraftId,
@@ -147,14 +148,18 @@ export const FleetPage: React.FC = () => {
       {/* Grid View */}
       {viewMode === 'grid' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {filteredFleet.map((aircraft) => (
+          {filteredFleet.map((aircraft) => {
+            const acOpenWos = maintenanceTasks.filter(
+              (t) => t.aircraftId === aircraft.id && t.status !== 'Completed'
+            );
+            return (
             <div
               key={aircraft.id}
               onClick={() => handleAircraftClick(aircraft.id)}
               className="glass-panel glass-panel-hover rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
             >
-              <div className="flex items-start justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
                   <div className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex items-center space-x-2">
                     <span>{aircraft.tailNumber}</span>
                     <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-normal">({aircraft.id})</span>
@@ -162,8 +167,25 @@ export const FleetPage: React.FC = () => {
                   <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{aircraft.model}</div>
                   <div className="text-xs text-slate-800 dark:text-slate-300 font-semibold">{aircraft.airline}</div>
                 </div>
-                <Badge level={aircraft.riskLevel} size="sm" />
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <Badge level={aircraft.riskLevel} size="sm" />
+                  {aircraft.aircraftStatus && aircraft.aircraftStatus !== 'ACTIVE' && (
+                    <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                      {aircraft.aircraftStatus}
+                    </span>
+                  )}
+                </div>
               </div>
+
+              {acOpenWos.length > 0 && (
+                <div className="px-2.5 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-[11px] font-mono text-blue-700 dark:text-blue-300 flex items-center justify-between gap-2">
+                  <span className="font-bold flex items-center space-x-1">
+                    <Wrench className="w-3 h-3 shrink-0" />
+                    <span>{acOpenWos.length} Open WO</span>
+                  </span>
+                  <span className="truncate text-[10px]">{acOpenWos[0].component}</span>
+                </div>
+              )}
 
               {/* Progress Health Score Bar */}
               <div className="space-y-1">
@@ -209,7 +231,8 @@ export const FleetPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          ))}
+          );
+          })}
         </div>
       ) : (
         /* Table View (Mobile structured rows + Desktop full table) */
@@ -275,6 +298,7 @@ export const FleetPage: React.FC = () => {
                     <th className="p-4">Airline Operator</th>
                     <th className="p-4">Health Score</th>
                     <th className="p-4">Risk Level</th>
+                    <th className="p-4">MRO Work Orders</th>
                     <th className="p-4">RUL (Hours)</th>
                     <th className="p-4">Last Maintenance</th>
                     <th className="p-4">Location</th>
@@ -282,7 +306,11 @@ export const FleetPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
-                  {filteredFleet.map((aircraft) => (
+                  {filteredFleet.map((aircraft) => {
+                    const acOpenWos = maintenanceTasks.filter(
+                      (t) => t.aircraftId === aircraft.id && t.status !== 'Completed'
+                    );
+                    return (
                     <tr
                       key={aircraft.id}
                       onClick={() => handleAircraftClick(aircraft.id)}
@@ -301,6 +329,15 @@ export const FleetPage: React.FC = () => {
                       <td className="p-4">
                         <Badge level={aircraft.riskLevel} size="sm" />
                       </td>
+                      <td className="p-4 font-mono">
+                        {acOpenWos.length > 0 ? (
+                          <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[11px] font-bold">
+                            {acOpenWos.length} Open ({acOpenWos[0].component})
+                          </span>
+                        ) : (
+                          <span className="text-slate-500 text-[11px]">No Open WOs</span>
+                        )}
+                      </td>
                       <td className="p-4 font-mono text-slate-900 dark:text-slate-200 font-bold">{aircraft.remainingFlightHours} hrs</td>
                       <td className="p-4 font-mono text-slate-600 dark:text-slate-400">{aircraft.lastMaintenance}</td>
                       <td className="p-4 text-blue-600 dark:text-blue-400 font-mono font-bold">{aircraft.currentLocation.airport}</td>
@@ -316,7 +353,8 @@ export const FleetPage: React.FC = () => {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>

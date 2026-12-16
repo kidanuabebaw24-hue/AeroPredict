@@ -76,6 +76,7 @@ export interface PredictionBackend {
   id: string;
   aircraftId: string;
   componentId?: string;
+  subsystemCategory?: string;
   riskScore: number;
   riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   failureType: string;
@@ -92,21 +93,36 @@ export interface PredictionBackend {
   }>;
   sensorSnapshot?: Record<string, unknown>;
   modelVersion: string;
+  maintenanceStatus?: 'NO_ACTION' | 'WORK_ORDER_CREATED' | 'MAINTENANCE_IN_PROGRESS' | 'INSPECTION_COMPLETED' | 'RESOLVED' | 'CLOSED';
   createdAt: string;
   aircraft?: {
     registration: string;
     tailNumber: string;
     model: string;
   };
+  component?: {
+    id: string;
+    name: string;
+    type: string;
+  };
+  maintenanceRecords?: Array<{
+    id: string;
+    taskCode: string;
+    status: string;
+    priority: string;
+    subsystemCategory?: string;
+  }>;
 }
 
 export interface AlertBackend {
   id: string;
   aircraftId: string;
   componentId?: string;
+  subsystemCategory?: string;
   alertType?: string;
   severity: 'INFO' | 'WARNING' | 'CRITICAL';
   status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
+  maintenanceStatus?: 'NO_ACTION' | 'WORK_ORDER_CREATED' | 'MAINTENANCE_IN_PROGRESS' | 'INSPECTION_COMPLETED' | 'RESOLVED' | 'CLOSED';
   title: string;
   message: string;
   sensorValue?: number;
@@ -120,18 +136,34 @@ export interface AlertBackend {
     tailNumber: string;
     model: string;
   };
+  component?: {
+    id: string;
+    name: string;
+    type: string;
+  };
+  maintenanceRecords?: Array<{
+    id: string;
+    taskCode: string;
+    status: string;
+    priority: string;
+    subsystemCategory?: string;
+  }>;
 }
 
 export interface MaintenanceRecordBackend {
   id: string;
   aircraftId: string;
   componentId?: string;
+  subsystemCategory?: string;
+  predictionId?: string;
+  alertId?: string;
   taskCode: string;
-  maintenanceType: 'SCHEDULED' | 'UNSCHEDULED' | 'INSPECTION' | 'MODIFICATION' | 'REPAIR';
+  maintenanceType: 'SCHEDULED' | 'UNSCHEDULED' | 'PREDICTIVE' | 'CORRECTIVE' | 'INSPECTION' | 'MODIFICATION' | 'REPAIR';
   description: string;
+  recommendedAction?: string;
   technician: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'DEFERRED' | 'CANCELLED';
   scheduledDate: string;
   completedDate?: string;
   estimatedHours?: number;
@@ -142,13 +174,28 @@ export interface MaintenanceRecordBackend {
   notes?: string;
   createdAt: string;
   aircraft?: {
+    id?: string;
     registration: string;
     tailNumber: string;
     model: string;
+    airline?: string;
+    status?: string;
   };
   component?: {
+    id?: string;
     name: string;
     type: string;
+  };
+  prediction?: {
+    id: string;
+    riskScore: number;
+    riskLevel: string;
+    maintenanceStatus: string;
+  };
+  alert?: {
+    id: string;
+    title: string;
+    status: string;
   };
 }
 
@@ -157,10 +204,17 @@ export interface DashboardOverviewBackend {
   healthyAircraft: number;
   warningAircraft: number;
   criticalAircraft: number;
+  aircraftRequiringMaintenance?: number;
   averageFleetHealth: number;
   activeAlerts: number;
   predictionsTodayCount: number;
   maintenanceTasks: number;
+  totalWorkOrders?: number;
+  openWorkOrders?: number;
+  inProgressWorkOrders?: number;
+  completedWorkOrders?: number;
+  criticalMaintenanceCount?: number;
+  latestMaintenanceActivities?: MaintenanceRecordBackend[];
   activeSimulations: number;
   fleetAvailabilityPercent: number;
 }

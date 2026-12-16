@@ -1,27 +1,22 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useFleetStore } from '../store/useFleetStore';
 import { Badge } from '../components/ui/Badge';
 import { AircraftSvg } from '../components/digital-twin/AircraftSvg';
 import { LiveSensorChart } from '../components/charts/LiveSensorChart';
 import { ExplainableAiPanel } from '../components/xai/ExplainableAiPanel';
-import { SubsystemName } from '../types/fleet';
+import { MaintenanceTask } from '../types/fleet';
 import { 
   Plane, 
-  Clock, 
   Wrench, 
-  MapPin, 
-  Calendar, 
-  Activity, 
   TrendingUp, 
   TrendingDown, 
   Minus, 
-  ShieldCheck, 
-  AlertTriangle,
   Layers,
-  ChevronRight
 } from 'lucide-react';
 
 export const AircraftDetailsPage: React.FC = () => {
+  const navigate = useNavigate();
   const { 
     fleet, 
     selectedAircraftId, 
@@ -29,12 +24,17 @@ export const AircraftDetailsPage: React.FC = () => {
     selectedSubsystem, 
     setSelectedSubsystem,
     predictions,
+    maintenanceTasks,
+    updateMaintenanceStatus,
+    setPendingWorkOrderDraft,
     timeSeriesData
   } = useFleetStore();
 
   const aircraft = fleet.find((a) => a.id === selectedAircraftId) || fleet[0];
   const aircraftPredictions = predictions.filter((p) => p.aircraftId === aircraft.id);
   const primaryPrediction = aircraftPredictions[0];
+  const aircraftWorkOrders = maintenanceTasks.filter((t) => t.aircraftId === aircraft.id);
+  const openWorkOrders = aircraftWorkOrders.filter((t) => t.status !== 'Completed');
 
   return (
     <div className="space-y-6 md:space-y-8">
@@ -61,8 +61,19 @@ export const AircraftDetailsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 text-xs font-mono shrink-0">
-          <span className="text-slate-500 dark:text-slate-400 font-bold">STATUS BADGE:</span>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono shrink-0">
+          {aircraft.aircraftStatus && (
+            <span className={`px-2.5 py-1 rounded-lg font-bold border ${
+              aircraft.aircraftStatus === 'GROUNDED'
+                ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30'
+                : aircraft.aircraftStatus === 'MAINTENANCE'
+                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+            }`}>
+              AIRCRAFT: {aircraft.aircraftStatus}
+            </span>
+          )}
+          <span className="text-slate-500 dark:text-slate-400 font-bold">HEALTH:</span>
           <Badge level={aircraft.riskLevel} size="md" />
         </div>
       </div>
@@ -205,6 +216,88 @@ export const AircraftDetailsPage: React.FC = () => {
 
       {/* Live Charts Stream */}
       <LiveSensorChart data={timeSeriesData} aircraftId={aircraft.id} />
+
+      {/* Aircraft MRO Work Orders & Maintenance History */}
+      <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+              <Wrench className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span>Aircraft MRO Work Orders & Maintenance History</span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+              {openWorkOrders.length} open work order(s) • {aircraftWorkOrders.length} total recorded for {aircraft.tailNumber}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setPendingWorkOrderDraft({
+                aircraftId: aircraft.id,
+                component: (selectedSubsystem as any) || 'Engine',
+                description: `Scheduled inspection for ${aircraft.tailNumber} (${selectedSubsystem || 'Engine'})`,
+                priority: aircraft.riskLevel === 'Critical' ? 'Critical' : 'High',
+                maintenanceType: 'CORRECTIVE',
+              });
+              navigate('/maintenance');
+            }}
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow self-start sm:self-auto"
+          >
+            + New Work Order ({selectedSubsystem || 'Select Subsystem'})
+          </button>
+        </div>
+
+        {aircraftWorkOrders.length === 0 ? (
+          <div className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+            No MRO work orders recorded for {aircraft.tailNumber}.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {aircraftWorkOrders.map((wo) => (
+              <div
+                key={wo.id}
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{wo.taskCode}</span>
+                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/20 font-bold">
+                      {wo.component}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
+                      {wo.priority}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-800 dark:text-slate-200 font-medium break-words">
+                    {wo.taskDescription}
+                  </p>
+                  <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3">
+                    <span>Technician: {wo.technician}</span>
+                    <span>Due: {wo.dueDate}</span>
+                    {wo.completedDate && <span>Completed: {wo.completedDate}</span>}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <select
+                    aria-label={`Update status for ${wo.taskCode}`}
+                    value={wo.status}
+                    onChange={(e) =>
+                      updateMaintenanceStatus(wo.id, e.target.value as MaintenanceTask['status'])
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
+                  >
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Deferred">Deferred</option>
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Explainable AI Panel for this aircraft */}
       {primaryPrediction && (

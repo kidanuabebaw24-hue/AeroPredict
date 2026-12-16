@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useThemeStore } from '../../store/useThemeStore';
+import { useFleetStore } from '../../store/useFleetStore';
 import { 
   ResponsiveContainer, 
   BarChart, 
@@ -97,18 +98,38 @@ export const MonthlyFailuresChart: React.FC = () => {
 
 export const ComponentFailureDistributionChart: React.FC = () => {
   const { theme } = useThemeStore();
+  const { reliabilityAnalytics, maintenanceTasks } = useFleetStore();
   const isDark = theme === 'dark';
+
+  const chartData = useMemo(() => {
+    if (reliabilityAnalytics?.subsystemDistribution && reliabilityAnalytics.subsystemDistribution.length > 0) {
+      return reliabilityAnalytics.subsystemDistribution;
+    }
+    if (maintenanceTasks.length > 0) {
+      const palette = ['#2563EB', '#0EA5E9', '#F59E0B', '#10B981', '#A855F7', '#EC4899'];
+      const counts = new Map<string, number>();
+      for (const t of maintenanceTasks) {
+        counts.set(t.component, (counts.get(t.component) || 0) + 1);
+      }
+      return Array.from(counts.entries()).map(([name, value], idx) => ({
+        name,
+        value,
+        color: palette[idx % palette.length],
+      }));
+    }
+    return COMPONENT_FAILURE_DIST;
+  }, [reliabilityAnalytics, maintenanceTasks]);
 
   return (
     <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 min-w-0">
       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-300">
-        Component Anomaly Risk Distribution
+        Subsystem Work Order & Anomaly Distribution
       </h3>
       <div className="h-64 sm:h-72 flex items-center justify-center">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={COMPONENT_FAILURE_DIST}
+              data={chartData}
               cx="50%"
               cy="44%"
               innerRadius={48}
@@ -116,7 +137,7 @@ export const ComponentFailureDistributionChart: React.FC = () => {
               paddingAngle={5}
               dataKey="value"
             >
-              {COMPONENT_FAILURE_DIST.map((entry, index) => (
+              {chartData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>

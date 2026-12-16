@@ -151,6 +151,14 @@ export async function getAircraftPredictions(req: Request, res: Response, next: 
         where: { aircraftId: aircraft.id },
         orderBy: { createdAt: 'desc' },
         take: 20,
+        include: {
+          component: { select: { id: true, name: true, type: true } },
+          maintenanceRecords: {
+            orderBy: { createdAt: 'desc' },
+            take: 3,
+            select: { id: true, taskCode: true, status: true, priority: true, subsystemCategory: true },
+          },
+        },
       }));
       sendSuccess(res, predictions);
     } catch {
@@ -170,7 +178,13 @@ export async function getAircraftMaintenance(req: Request, res: Response, next: 
     try {
       const records = await withDb(() => prisma.maintenanceRecord.findMany({
         where: { aircraftId: aircraft.id },
-        orderBy: { scheduledDate: 'asc' },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          aircraft: { select: { registration: true, tailNumber: true, model: true } },
+          component: { select: { id: true, name: true, type: true } },
+          prediction: { select: { id: true, riskLevel: true, maintenanceStatus: true } },
+          alert: { select: { id: true, title: true, status: true } },
+        },
       }));
       sendSuccess(res, records);
     } catch {

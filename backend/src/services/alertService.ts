@@ -9,6 +9,7 @@ import { prisma, withDb } from '../config/prisma';
 import { AlertInput } from '../types';
 import { logger } from '../utils/logger';
 import { SENSOR_THRESHOLDS } from './healthService';
+import { normalizeSubsystemCategory } from '../utils/subsystems';
 
 export interface AlertCheckInput {
   aircraftId: string;
@@ -44,10 +45,12 @@ export async function checkAndCreateAlerts(input: AlertCheckInput): Promise<stri
 
       if (existing) continue;
 
+      const subsystemCategory = normalizeSubsystemCategory(check.sensorName) || 'Engine';
       const alert = await withDb(() => prisma.alert.create({
         data: {
           aircraftId: input.aircraftId,
           componentId: input.componentId,
+          subsystemCategory,
           type: 'SENSOR_THRESHOLD',
           severity: check.severity as AlertSeverity,
           title: check.title,

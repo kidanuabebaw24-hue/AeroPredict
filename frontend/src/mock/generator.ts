@@ -422,11 +422,22 @@ export function getFleetMetricsSummary(fleet: Aircraft[], predictions: AiPredict
   const criticalCount = fleet.filter(a => a.riskLevel === 'Critical').length;
 
   const totalHealth = fleet.reduce((acc, curr) => acc + curr.healthScore, 0);
-  const overallHealthScore = Math.round(totalHealth / totalFleetCount);
+  const overallHealthScore = totalFleetCount > 0 ? Math.round(totalHealth / totalFleetCount) : 0;
 
   const activeAlerts = alerts.filter(a => a.severity === 'Critical' || a.severity === 'Warning').length;
   const predictionsTodayCount = predictions.length;
-  const maintenanceTasksCount = tasks.filter(t => t.status !== 'Completed').length;
+  const openWorkOrders = tasks.filter(t => t.status === 'Upcoming' || t.status === 'Deferred').length;
+  const inProgressWorkOrders = tasks.filter(t => t.status === 'In Progress').length;
+  const completedWorkOrders = tasks.filter(t => t.status === 'Completed').length;
+  const maintenanceTasksCount = openWorkOrders + inProgressWorkOrders;
+  const criticalMaintenanceCount = tasks.filter(t => t.priority === 'Critical' && t.status !== 'Completed').length;
+
+  const openAircraftSet = new Set(
+    tasks.filter(t => t.status === 'Upcoming' || t.status === 'In Progress').map(t => t.aircraftId)
+  );
+  const aircraftRequiringMaintenance = fleet.filter(
+    a => a.aircraftStatus === 'MAINTENANCE' || a.aircraftStatus === 'GROUNDED' || a.healthScore < 80 || openAircraftSet.has(a.id)
+  ).length;
 
   return {
     overallHealthScore,
@@ -434,10 +445,18 @@ export function getFleetMetricsSummary(fleet: Aircraft[], predictions: AiPredict
     healthyCount,
     warningCount,
     criticalCount,
+    aircraftRequiringMaintenance,
     activeAlerts,
     predictionsTodayCount,
     maintenanceTasksCount,
-    fleetAvailabilityPercent: 95.2,
+    totalWorkOrders: tasks.length,
+    openWorkOrders,
+    inProgressWorkOrders,
+    completedWorkOrders,
+    criticalMaintenanceCount,
+    fleetAvailabilityPercent: totalFleetCount > 0
+      ? Number((((totalFleetCount - criticalCount) / totalFleetCount) * 100).toFixed(1))
+      : 100,
     predictionAccuracyPercent: 98.7
   };
 }

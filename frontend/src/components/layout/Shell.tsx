@@ -6,7 +6,7 @@ import { AiAssistantPanel } from '../ai-assistant/AiAssistantPanel';
 import { useFleetStore } from '../../store/useFleetStore';
 import { useThemeStore } from '../../store/useThemeStore';
 
-import { useTelemetrySocket } from '../../hooks/useTelemetrySocket';
+import { useTelemetrySocket, useSyncSocket } from '../../hooks/useTelemetrySocket';
 
 interface ShellProps {
   children: React.ReactNode;
@@ -19,6 +19,13 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   const fetchFleetData = useFleetStore((s) => s.fetchFleetData);
   const selectedAircraftId = useFleetStore((s) => s.selectedAircraftId);
   const handleSocketTelemetry = useFleetStore((s) => s.handleSocketTelemetry);
+  const handleSyncWorkOrder = useFleetStore((s) => s.handleSyncWorkOrder);
+  const handleSyncPrediction = useFleetStore((s) => s.handleSyncPrediction);
+  const handleSyncAlert = useFleetStore((s) => s.handleSyncAlert);
+  const handleSyncAircraft = useFleetStore((s) => s.handleSyncAircraft);
+  const handleSyncNotification = useFleetStore((s) => s.handleSyncNotification);
+  const refreshDashboardOverview = useFleetStore((s) => s.refreshDashboardOverview);
+  const refreshAnalyticsAndAudit = useFleetStore((s) => s.refreshAnalyticsAndAudit);
   const theme = useThemeStore((s) => s.theme);
 
   // Close mobile navigation drawer automatically on route change
@@ -39,6 +46,20 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
     },
     { trackState: false }
   );
+
+  // Subscribe to application-wide real-time maintenance, prediction, alert, notification & dashboard sync events
+  useSyncSocket({
+    onWorkOrderCreated: handleSyncWorkOrder,
+    onWorkOrderUpdated: handleSyncWorkOrder,
+    onPredictionUpdated: handleSyncPrediction,
+    onAlertUpdated: handleSyncAlert,
+    onAircraftUpdated: handleSyncAircraft,
+    onNotificationCreated: handleSyncNotification,
+    onDashboardUpdated: () => {
+      refreshDashboardOverview();
+      refreshAnalyticsAndAudit();
+    },
+  });
 
   // Synchronize document.documentElement class on mount and theme change
   useEffect(() => {

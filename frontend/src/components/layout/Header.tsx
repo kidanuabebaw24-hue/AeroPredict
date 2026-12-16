@@ -24,6 +24,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileNav }) => {
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const fleet = useFleetStore((s) => s.fleet);
   const alerts = useFleetStore((s) => s.alerts);
+  const notifications = useFleetStore((s) => s.notifications);
+  const markNotificationRead = useFleetStore((s) => s.markNotificationRead);
+  const markAllNotificationsRead = useFleetStore((s) => s.markAllNotificationsRead);
   const searchQuery = useFleetStore((s) => s.searchQuery);
   const setSearchQuery = useFleetStore((s) => s.setSearchQuery);
   const setSelectedAircraftId = useFleetStore((s) => s.setSelectedAircraftId);
@@ -206,12 +209,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileNav }) => {
               aria-label="Flight alerts notifications"
               className="relative p-2 sm:p-2.5 bg-slate-100 dark:bg-slate-900/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 transition-colors"
             >
-              <Bell className="w-4 h-4" />
-              {unreadAlerts.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-red-500 text-white rounded-full text-[9px] sm:text-[10px] font-bold flex items-center justify-center animate-bounce shadow">
-                  {unreadAlerts.length}
-                </span>
-              )}
+              {(() => {
+                const unreadNotifs = notifications.filter((n) => !n.isRead);
+                const totalBadge = unreadAlerts.length + unreadNotifs.length;
+                return (
+                  <>
+                    <Bell className="w-4 h-4" />
+                    {totalBadge > 0 && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-red-500 text-white rounded-full text-[9px] sm:text-[10px] font-bold flex items-center justify-center animate-bounce shadow">
+                        {totalBadge}
+                      </span>
+                    )}
+                  </>
+                );
+              })()}
             </button>
 
             {/* Notifications Popover */}
@@ -219,19 +230,51 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileNav }) => {
               <div className="fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                    Ethiopian Operations Alerts ({unreadAlerts.length})
+                    Operations Alerts & MRO ({unreadAlerts.length + notifications.filter((n) => !n.isRead).length})
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsNotificationsOpen(false)}
-                    className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {notifications.some((n) => !n.isRead) && (
+                      <button
+                        type="button"
+                        onClick={() => markAllNotificationsRead()}
+                        className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsNotificationsOpen(false)}
+                      className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="max-h-72 sm:max-h-80 overflow-y-auto space-y-2 pr-1">
-                  {unreadAlerts.length === 0 ? (
+                  {notifications.slice(0, 6).map((n) => (
+                    <div
+                      key={n.id}
+                      onClick={() => {
+                        if (!n.isRead) markNotificationRead(n.id);
+                        setIsNotificationsOpen(false);
+                        navigate('/maintenance');
+                      }}
+                      className={`p-3 rounded-xl border text-xs space-y-1 cursor-pointer transition-colors ${
+                        !n.isRead
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-900 dark:text-white'
+                          : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      <div className="flex justify-between gap-2 font-bold">
+                        <span className="truncate">{n.title}</span>
+                        {!n.isRead && <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1" />}
+                      </div>
+                      <p className="text-[11px] leading-snug">{n.message}</p>
+                    </div>
+                  ))}
+                  {unreadAlerts.length === 0 && notifications.length === 0 ? (
                     <div className="p-4 text-center text-xs text-slate-500">
                       All system alerts acknowledged. Ethiopian fleet operating normally.
                     </div>
@@ -254,16 +297,28 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileNav }) => {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsNotificationsOpen(false);
-                    navigate('/alerts');
-                  }}
-                  className="w-full text-center py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 border-t border-slate-200 dark:border-slate-800"
-                >
-                  View All Fleet Alerts →
-                </button>
+                <div className="grid grid-cols-2 gap-2 border-t border-slate-200 dark:border-slate-800 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNotificationsOpen(false);
+                      navigate('/alerts');
+                    }}
+                    className="py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline text-center"
+                  >
+                    Fleet Alerts →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNotificationsOpen(false);
+                      navigate('/maintenance');
+                    }}
+                    className="py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline text-center"
+                  >
+                    Work Orders →
+                  </button>
+                </div>
               </div>
             )}
           </div>

@@ -20,6 +20,9 @@ import maintenanceRoutes from './routes/maintenance.routes';
 import predictionRoutes  from './routes/prediction.routes';
 import dashboardRoutes   from './routes/dashboard.routes';
 import copilotRoutes     from './routes/copilot.routes';
+import analyticsRoutes   from './routes/analytics.routes';
+import notificationRoutes from './routes/notification.routes';
+import auditRoutes       from './routes/audit.routes';
 
 const app = express();
 
@@ -86,10 +89,14 @@ app.use('/api/aircraft',     aircraftRoutes);
 app.use('/api/simulation',   simulationRoutes);
 app.use('/api/sensors',      sensorRoutes);
 app.use('/api/alerts',       alertRoutes);
-app.use('/api/maintenance',  maintenanceRoutes);
-app.use('/api/predictions',  predictionRoutes);
-app.use('/api/dashboard',    dashboardRoutes);
-app.use('/api/copilot',      copilotRoutes);
+app.use('/api/maintenance',   maintenanceRoutes);
+app.use('/api/work-orders',   maintenanceRoutes);
+app.use('/api/predictions',   predictionRoutes);
+app.use('/api/dashboard',     dashboardRoutes);
+app.use('/api/copilot',       copilotRoutes);
+app.use('/api/analytics',     analyticsRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/audit-logs',    auditRoutes);
 
 // ── Error handling ─────────────────────────────────────────────
 app.use(notFoundHandler);
