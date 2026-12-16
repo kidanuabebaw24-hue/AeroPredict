@@ -40,20 +40,20 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-6 relative overflow-hidden"
+      className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-5 sm:space-y-6 relative overflow-hidden min-w-0"
     >
       {/* Background Subtle Gradient */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full filter blur-3xl pointer-events-none" />
 
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-blue-500/10 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 sm:pb-5">
+        <div className="space-y-1 min-w-0">
+          <div className="flex items-start sm:items-center space-x-2.5">
+            <div className="p-2 bg-blue-500/10 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0">
               <Brain className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                 Why did the AI make this prediction?
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -63,9 +63,9 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <Badge level={riskLevel} size="lg" />
-          <div className="text-right font-mono text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-2.5 sm:justify-end shrink-0">
+          <Badge level={riskLevel} size="md" />
+          <div className="text-left sm:text-right font-mono text-xs text-slate-500 dark:text-slate-400 break-words">
             <div>TARGET: <span className="text-slate-900 dark:text-white font-bold">{tailNumber} ({model})</span></div>
             <div>COMPONENT: <span className="text-blue-600 dark:text-blue-400 font-bold">{component}</span></div>
           </div>
@@ -73,13 +73,13 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
       </div>
 
       {/* Top Metrics Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
+      <div className="grid grid-cols-1 min-[375px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-slate-50 dark:bg-slate-900/60 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
             Failure Probability
           </span>
           <div className="flex items-baseline space-x-1 mt-1">
-            <span className="text-2xl font-black text-red-600 dark:text-red-400 font-mono-telemetry">
+            <span className="text-xl sm:text-2xl font-black text-red-600 dark:text-red-400 font-mono-telemetry">
               {failureProbability}%
             </span>
           </div>
@@ -91,37 +91,37 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
           </div>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
+        <div className="bg-slate-50 dark:bg-slate-900/60 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
             Remaining Useful Life (RUL)
           </span>
           <div className="flex items-baseline space-x-1 mt-1">
-            <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono-telemetry">
+            <span className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 font-mono-telemetry">
               {remainingUsefulLife}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">hrs</span>
           </div>
-          <span className="text-[10px] text-slate-500 block mt-1">Est. Failure: {predictedFailureDate}</span>
+          <span className="text-[10px] text-slate-500 block mt-1 truncate">Est. Failure: {predictedFailureDate}</span>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
+        <div className="bg-slate-50 dark:bg-slate-900/60 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
             Model Confidence
           </span>
           <div className="flex items-baseline space-x-1 mt-1">
-            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono-telemetry">
+            <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono-telemetry">
               {confidenceScore}%
             </span>
           </div>
           <span className="text-[10px] text-emerald-600 dark:text-emerald-500 font-medium block mt-1">Ensemble Neural Net</span>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
+        <div className="bg-slate-50 dark:bg-slate-900/60 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
             Anomaly Score
           </span>
           <div className="flex items-baseline space-x-1 mt-1">
-            <span className="text-2xl font-black text-blue-600 dark:text-blue-400 font-mono-telemetry">
+            <span className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400 font-mono-telemetry">
               {anomalyScore} / 100
             </span>
           </div>
@@ -131,9 +131,9 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
 
       {/* Feature Attribution Progress Bars */}
       <div className="space-y-4 pt-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300 flex items-center space-x-2">
-            <Zap className="w-4 h-4 text-blue-500" />
+            <Zap className="w-4 h-4 text-blue-500 shrink-0" />
             <span>Primary Feature Contributions (SHAP Values)</span>
           </h3>
           <span className="text-[11px] text-slate-500 font-mono">
@@ -141,20 +141,20 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
           </span>
         </div>
 
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {explainableFeatures.map((feat, idx) => (
             <div
               key={idx}
               className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200"
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">{feat.name}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white break-words">{feat.name}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold shrink-0">
                     Impact: {feat.impactValue}
                   </span>
                 </div>
-                <span className="text-xs font-bold font-mono text-amber-600 dark:text-amber-400">
+                <span className="text-xs font-bold font-mono text-amber-600 dark:text-amber-400 shrink-0">
                   {feat.weightPercentage}%
                 </span>
               </div>
@@ -175,22 +175,22 @@ export const ExplainableAiPanel: React.FC<ExplainableAiPanelProps> = ({ predicti
                 />
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">{feat.description}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">{feat.description}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Recommended Action Card */}
-      <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-500/30 flex items-start space-x-3">
-        <div className="p-2 bg-blue-500/20 rounded-lg text-blue-600 dark:text-blue-400 mt-0.5">
+      <div className="p-3.5 sm:p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-500/30 flex items-start space-x-3">
+        <div className="p-2 bg-blue-500/20 rounded-lg text-blue-600 dark:text-blue-400 mt-0.5 shrink-0">
           <ShieldCheck className="w-5 h-5" />
         </div>
-        <div className="space-y-1">
-          <span className="text-xs font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider">
+        <div className="space-y-1 min-w-0">
+          <span className="text-xs font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider block">
             AI Recommended Action
           </span>
-          <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+          <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed break-words">
             {recommendedAction}
           </p>
         </div>

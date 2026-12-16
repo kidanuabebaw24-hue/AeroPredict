@@ -37,19 +37,20 @@ export const AircraftDetailsPage: React.FC = () => {
   const primaryPrediction = aircraftPredictions[0];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {/* Aircraft Switcher Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 glass-panel rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 bg-blue-500/10 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800">
+        <div className="flex items-center space-x-3 flex-1 min-w-0">
+          <div className="p-2 bg-blue-500/10 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0">
             <Plane className="w-5 h-5" />
           </div>
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-mono uppercase font-bold">SELECT AIRCRAFT FROM FLEET</div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono uppercase font-bold">SELECT AIRCRAFT FROM FLEET</div>
             <select
+              aria-label="Select aircraft from fleet"
               value={aircraft.id}
               onChange={(e) => setSelectedAircraftId(e.target.value)}
-              className="bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-sm px-3 py-1.5 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="w-full sm:w-auto max-w-full min-w-0 mt-1 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer"
             >
               {fleet.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -60,45 +61,45 @@ export const AircraftDetailsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 text-xs font-mono">
+        <div className="flex items-center space-x-3 text-xs font-mono shrink-0">
           <span className="text-slate-500 dark:text-slate-400 font-bold">STATUS BADGE:</span>
           <Badge level={aircraft.riskLevel} size="md" />
         </div>
       </div>
 
       {/* Hero Card */}
-      <div className="glass-panel rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 relative overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+      <div className="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 dark:border-slate-800 relative overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-center">
           {/* Left Specs */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="lg:col-span-2 space-y-4 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="px-3 py-1 bg-blue-600 text-white text-xs font-bold font-mono rounded-lg shadow">
                 {aircraft.tailNumber}
               </span>
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-semibold">ID: {aircraft.id}</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-semibold break-all">ID: {aircraft.id}</span>
               <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">• {aircraft.airline}</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {aircraft.model} Technical Profile
             </h1>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono pt-2">
-              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs font-mono pt-2">
+              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
                 <span className="text-slate-500 uppercase text-[9px] block font-bold">Flight Hours</span>
-                <span className="text-slate-900 dark:text-white text-base font-bold">{aircraft.totalFlightHours.toLocaleString()} h</span>
+                <span className="text-slate-900 dark:text-white text-sm sm:text-base font-bold">{aircraft.totalFlightHours.toLocaleString()} h</span>
               </div>
-              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
                 <span className="text-slate-500 uppercase text-[9px] block font-bold">Flight Cycles</span>
-                <span className="text-slate-900 dark:text-white text-base font-bold">{aircraft.totalCycles.toLocaleString()}</span>
+                <span className="text-slate-900 dark:text-white text-sm sm:text-base font-bold">{aircraft.totalCycles.toLocaleString()}</span>
               </div>
-              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
                 <span className="text-slate-500 uppercase text-[9px] block font-bold">Remaining RUL</span>
-                <span className="text-amber-600 dark:text-amber-400 text-base font-bold">{aircraft.remainingFlightHours} hrs</span>
+                <span className="text-amber-600 dark:text-amber-400 text-sm sm:text-base font-bold">{aircraft.remainingFlightHours} hrs</span>
               </div>
-              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="bg-slate-100/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0">
                 <span className="text-slate-500 uppercase text-[9px] block font-bold">Last Inspection</span>
-                <span className="text-blue-600 dark:text-blue-400 text-base font-bold">{aircraft.lastMaintenance}</span>
+                <span className="text-blue-600 dark:text-blue-400 text-sm sm:text-base font-bold">{aircraft.lastMaintenance}</span>
               </div>
             </div>
           </div>
@@ -108,7 +109,7 @@ export const AircraftDetailsPage: React.FC = () => {
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1 font-bold">
               COMPOSITE HEALTH SCORE
             </span>
-            <div className="text-5xl font-black font-mono-telemetry my-1" style={{
+            <div className="text-4xl sm:text-5xl font-black font-mono-telemetry my-1" style={{
               color: aircraft.healthScore < 60 ? '#EF4444' : aircraft.healthScore < 80 ? '#F59E0B' : '#10B981'
             }}>
               {aircraft.healthScore}%
@@ -122,13 +123,13 @@ export const AircraftDetailsPage: React.FC = () => {
 
       {/* Interactive Digital Twin Visualization */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            <Layers className="w-5 h-5 text-blue-500" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <Layers className="w-5 h-5 text-blue-500 shrink-0" />
             <span>Interactive Aircraft Digital Twin & Subsystems</span>
           </h2>
           <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-            Click any component hotspot on the aircraft model below to isolate subsystem telemetry
+            Tap or click any component hotspot below to isolate subsystem telemetry
           </span>
         </div>
 

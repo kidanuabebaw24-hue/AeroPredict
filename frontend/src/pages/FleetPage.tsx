@@ -53,24 +53,25 @@ export const FleetPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            <Plane className="w-6 h-6 text-blue-500" />
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <Plane className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 shrink-0" />
             <span>Commercial Aircraft Fleet Directory</span>
           </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Monitoring 50 commercial airliners across global carrier routes and maintenance hangars.
           </p>
         </div>
 
         {/* View Mode Switcher */}
-        <div className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800 self-start md:self-auto">
+        <div className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800 self-start md:self-auto w-full sm:w-auto">
           <button
+            type="button"
             onClick={() => setViewMode('grid')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all ${
               viewMode === 'grid'
                 ? 'bg-blue-600 text-white shadow'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -80,8 +81,9 @@ export const FleetPage: React.FC = () => {
             <span>Grid View</span>
           </button>
           <button
+            type="button"
             onClick={() => setViewMode('table')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all ${
               viewMode === 'table'
                 ? 'bg-blue-600 text-white shadow'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -94,11 +96,11 @@ export const FleetPage: React.FC = () => {
       </div>
 
       {/* Filter Control Bar */}
-      <div className="glass-panel rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
+      <div className="glass-panel rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 flex-1 min-w-0 w-full">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-[240px]">
-            <Search className="absolute left-3 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
+          <div className="relative w-full md:flex-1 md:min-w-[220px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
             <input
               type="text"
               placeholder="Search ID, Tail #, Airline..."
@@ -110,9 +112,10 @@ export const FleetPage: React.FC = () => {
 
           {/* Model Filter */}
           <select
+            aria-label="Filter by aircraft model"
             value={selectedModelFilter}
             onChange={(e) => setFilterModel(e.target.value as any)}
-            className="px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium cursor-pointer"
+            className="w-full sm:w-auto min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium cursor-pointer"
           >
             <option value="ALL">All Aircraft Models</option>
             <option value="B737-800">Boeing 737-800</option>
@@ -124,9 +127,10 @@ export const FleetPage: React.FC = () => {
 
           {/* Risk Filter */}
           <select
+            aria-label="Filter by risk status"
             value={selectedRiskFilter}
             onChange={(e) => setFilterRisk(e.target.value as any)}
-            className="px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium cursor-pointer"
+            className="w-full sm:w-auto min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium cursor-pointer"
           >
             <option value="ALL">All Risk Statuses</option>
             <option value="Healthy">Healthy Only</option>
@@ -136,7 +140,7 @@ export const FleetPage: React.FC = () => {
         </div>
 
         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-          Showing <span className="text-slate-900 dark:text-white font-bold">{filteredFleet.length}</span> of 50 Aircraft
+          Showing <span className="text-slate-900 dark:text-white font-bold">{filteredFleet.length}</span> of {fleet.length} Aircraft
         </div>
       </div>
 
@@ -208,63 +212,116 @@ export const FleetPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        /* Table View */
-        <div className="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-sans">
-              <thead className="bg-slate-100 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono text-[11px]">
-                <tr>
-                  <th className="p-4">Tail Number & ID</th>
-                  <th className="p-4">Aircraft Model</th>
-                  <th className="p-4">Airline Operator</th>
-                  <th className="p-4">Health Score</th>
-                  <th className="p-4">Risk Level</th>
-                  <th className="p-4">RUL (Hours)</th>
-                  <th className="p-4">Last Maintenance</th>
-                  <th className="p-4">Location</th>
-                  <th className="p-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
-                {filteredFleet.map((aircraft) => (
-                  <tr
-                    key={aircraft.id}
-                    onClick={() => handleAircraftClick(aircraft.id)}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-900/70 cursor-pointer transition-colors"
-                  >
-                    <td className="p-4 font-bold text-slate-900 dark:text-white font-mono">
+        /* Table View (Mobile structured rows + Desktop full table) */
+        <>
+          <div className="md:hidden space-y-3">
+            {filteredFleet.map((aircraft) => (
+              <div
+                key={aircraft.id}
+                onClick={() => handleAircraftClick(aircraft.id)}
+                className="glass-panel rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white font-mono truncate">
                       {aircraft.tailNumber} <span className="text-slate-500 dark:text-slate-400 font-normal">({aircraft.id})</span>
-                    </td>
-                    <td className="p-4 text-slate-800 dark:text-slate-300 font-medium">{aircraft.model}</td>
-                    <td className="p-4 text-slate-700 dark:text-slate-300">{aircraft.airline}</td>
-                    <td className="p-4 font-mono font-bold">
-                      <span className={aircraft.healthScore < 60 ? 'text-red-600 dark:text-red-400' : aircraft.healthScore < 80 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>
-                        {aircraft.healthScore}%
-                      </span>
-                    </td>
-                    <td className="p-4">
-                      <Badge level={aircraft.riskLevel} size="sm" />
-                    </td>
-                    <td className="p-4 font-mono text-slate-900 dark:text-slate-200 font-bold">{aircraft.remainingFlightHours} hrs</td>
-                    <td className="p-4 font-mono text-slate-600 dark:text-slate-400">{aircraft.lastMaintenance}</td>
-                    <td className="p-4 text-blue-600 dark:text-blue-400 font-mono font-bold">{aircraft.currentLocation.airport}</td>
-                    <td className="p-4 text-right">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleAircraftClick(aircraft.id);
-                        }}
-                        className="px-3 py-1 bg-blue-500/10 hover:bg-blue-600 text-blue-600 hover:text-white dark:text-blue-400 rounded-lg text-xs font-semibold transition-all border border-blue-500/30"
-                      >
-                        Inspect →
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 truncate">{aircraft.model} • {aircraft.airline}</div>
+                  </div>
+                  <Badge level={aircraft.riskLevel} size="sm" />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-xs font-mono pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                  <div>
+                    <span className="block text-[9px] uppercase text-slate-500">Health</span>
+                    <span className={`font-bold ${aircraft.healthScore < 60 ? 'text-red-600 dark:text-red-400' : aircraft.healthScore < 80 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      {aircraft.healthScore}%
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[9px] uppercase text-slate-500">RUL</span>
+                    <span className="text-slate-900 dark:text-slate-200 font-bold">{aircraft.remainingFlightHours}h</span>
+                  </div>
+                  <div>
+                    <span className="block text-[9px] uppercase text-slate-500">Hub</span>
+                    <span className="text-blue-600 dark:text-blue-400 font-bold">{aircraft.currentLocation.airport}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800/60 text-xs">
+                  <span className="font-mono text-slate-500">Service: {aircraft.lastMaintenance}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAircraftClick(aircraft.id);
+                    }}
+                    className="px-3 py-1.5 bg-blue-500/10 hover:bg-blue-600 text-blue-600 hover:text-white dark:text-blue-400 rounded-lg text-xs font-semibold transition-all border border-blue-500/30"
+                  >
+                    Inspect →
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+
+          <div className="hidden md:block glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs font-sans">
+                <thead className="bg-slate-100 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono text-[11px]">
+                  <tr>
+                    <th className="p-4">Tail Number & ID</th>
+                    <th className="p-4">Aircraft Model</th>
+                    <th className="p-4">Airline Operator</th>
+                    <th className="p-4">Health Score</th>
+                    <th className="p-4">Risk Level</th>
+                    <th className="p-4">RUL (Hours)</th>
+                    <th className="p-4">Last Maintenance</th>
+                    <th className="p-4">Location</th>
+                    <th className="p-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
+                  {filteredFleet.map((aircraft) => (
+                    <tr
+                      key={aircraft.id}
+                      onClick={() => handleAircraftClick(aircraft.id)}
+                      className="hover:bg-slate-50 dark:hover:bg-slate-900/70 cursor-pointer transition-colors"
+                    >
+                      <td className="p-4 font-bold text-slate-900 dark:text-white font-mono">
+                        {aircraft.tailNumber} <span className="text-slate-500 dark:text-slate-400 font-normal">({aircraft.id})</span>
+                      </td>
+                      <td className="p-4 text-slate-800 dark:text-slate-300 font-medium">{aircraft.model}</td>
+                      <td className="p-4 text-slate-700 dark:text-slate-300">{aircraft.airline}</td>
+                      <td className="p-4 font-mono font-bold">
+                        <span className={aircraft.healthScore < 60 ? 'text-red-600 dark:text-red-400' : aircraft.healthScore < 80 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>
+                          {aircraft.healthScore}%
+                        </span>
+                      </td>
+                      <td className="p-4">
+                        <Badge level={aircraft.riskLevel} size="sm" />
+                      </td>
+                      <td className="p-4 font-mono text-slate-900 dark:text-slate-200 font-bold">{aircraft.remainingFlightHours} hrs</td>
+                      <td className="p-4 font-mono text-slate-600 dark:text-slate-400">{aircraft.lastMaintenance}</td>
+                      <td className="p-4 text-blue-600 dark:text-blue-400 font-mono font-bold">{aircraft.currentLocation.airport}</td>
+                      <td className="p-4 text-right">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAircraftClick(aircraft.id);
+                          }}
+                          className="px-3 py-1 bg-blue-500/10 hover:bg-blue-600 text-blue-600 hover:text-white dark:text-blue-400 rounded-lg text-xs font-semibold transition-all border border-blue-500/30"
+                        >
+                          Inspect →
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

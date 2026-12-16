@@ -26,21 +26,21 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 max-w-4xl">
+    <div className="space-y-6 md:space-y-8 max-w-4xl">
       {/* Title */}
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-          <Settings className="w-6 h-6 text-blue-500" />
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+          <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 shrink-0" />
           <span>System Configuration & AI Model Parameters</span>
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Manage user clearance, notification webhooks, theme preferences, and predictive neural network sensitivity thresholds.
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-5 sm:space-y-6">
         {/* Profile Card */}
-        <div className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
           <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
             <User className="w-4 h-4 text-blue-500" />
             <span>Engineer Profile & Credentials</span>
@@ -84,13 +84,13 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Theme Preferences Card */}
-        <div className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
           <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            {theme === 'dark' ? <Moon className="w-4 h-4 text-blue-400" /> : <Sun className="w-4 h-4 text-amber-500" />}
+            {theme === 'dark' ? <Moon className="w-4 h-4 text-blue-400 shrink-0" /> : <Sun className="w-4 h-4 text-amber-500 shrink-0" />}
             <span>Interface Theme Mode</span>
           </h2>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => setTheme('dark')}
@@ -130,7 +130,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* AI Model & Anomaly Thresholds */}
-        <div className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
           <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
             <Cpu className="w-4 h-4 text-amber-500" />
             <span>AI Predictive Model & Anomaly Sensitivity</span>
@@ -178,10 +178,10 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Save Button Bar */}
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           {savedSuccess ? (
             <span className="text-xs text-emerald-500 font-mono font-bold flex items-center space-x-1">
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4 shrink-0" />
               <span>System parameters saved successfully!</span>
             </span>
           ) : (
@@ -192,7 +192,7 @@ export const SettingsPage: React.FC = () => {
 
           <button
             type="submit"
-            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-2 shadow-lg transition-all"
+            className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 shadow-lg transition-all"
           >
             <Save className="w-4 h-4" />
             <span>Save Settings</span>

@@ -46,26 +46,26 @@ export const AircraftSvg: React.FC<AircraftSvgProps> = ({
   };
 
   return (
-    <div className="relative w-full glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center min-h-[460px] overflow-hidden group">
+    <div className="relative w-full glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center min-h-[300px] sm:min-h-[460px] overflow-hidden group">
       {/* Background Grid & Radar Sweep Visual */}
       <div className="absolute inset-0 bg-[radial-gradient(#CBD5E1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
-      <div className="absolute top-4 left-6 flex items-center space-x-3">
+      <div className="relative z-10 w-full flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center space-x-2">
-          <span className="relative flex h-3 w-3">
+          <span className="relative flex h-3 w-3 shrink-0">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
           </span>
-          <span className="text-xs font-mono text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
+          <span className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
             DIGITAL TWIN TELEMETRY MESH
           </span>
         </div>
-        <span className="text-xs font-mono text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 font-bold">
+        <span className="text-[11px] sm:text-xs font-mono text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 font-bold">
           {aircraftModel} — {tailNumber}
         </span>
       </div>
 
       {/* SVG Container */}
-      <div className="relative w-full max-w-3xl my-6 flex justify-center">
+      <div className="relative w-full max-w-3xl my-2 sm:my-6 flex justify-center">
         <svg
           viewBox="0 0 1000 600"
           className="w-full h-auto max-h-[380px] drop-shadow-2xl select-none"
@@ -323,7 +323,7 @@ export const AircraftSvg: React.FC<AircraftSvgProps> = ({
       </div>
 
       {/* Legend / Status Badges */}
-      <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-mono pt-3 border-t border-slate-200 dark:border-slate-800 w-full">
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-mono pt-3 border-t border-slate-200 dark:border-slate-800 w-full">
         {subsystems.map((sub) => {
           const isSelected = selectedSubsystem === sub.name;
           const isCrit = sub.riskLevel === 'Critical';
@@ -331,16 +331,17 @@ export const AircraftSvg: React.FC<AircraftSvgProps> = ({
 
           return (
             <button
+              type="button"
               key={sub.id}
               onClick={() => handleSubClick(sub.name)}
-              className={`flex items-center space-x-2 px-3 py-1.5 rounded-xl border transition-all duration-200 ${
+              className={`flex items-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-3 py-1.5 rounded-xl border transition-all duration-200 text-[11px] sm:text-xs ${
                 isSelected
                   ? 'bg-blue-500/20 border-blue-500 text-blue-600 dark:text-white shadow-lg ring-1 ring-blue-500'
                   : 'bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
               <span
-                className={`w-2.5 h-2.5 rounded-full ${
+                className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0 ${
                   isCrit ? 'bg-red-500 animate-ping' : isWarn ? 'bg-amber-500' : 'bg-emerald-500'
                 }`}
               />
@@ -351,14 +352,14 @@ export const AircraftSvg: React.FC<AircraftSvgProps> = ({
         })}
       </div>
 
-      {/* Hover Popup Detail Card */}
+      {/* Hover Popup Detail Card (desktop hover only; mobile uses tap -> Subsystem Inspector) */}
       <AnimatePresence>
         {hoveredSub && (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="absolute bottom-16 right-6 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl max-w-xs z-30 text-slate-900 dark:text-white"
+            className="hidden sm:block absolute bottom-16 right-6 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl max-w-xs z-30 text-slate-900 dark:text-white pointer-events-none"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">

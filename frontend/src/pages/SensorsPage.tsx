@@ -92,20 +92,21 @@ export const SensorsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            <Activity className="w-6 h-6 text-blue-500" />
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <Activity className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 shrink-0" />
             <span>High-Frequency Sensor Telemetry Explorer</span>
           </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
             Real-time transducer monitoring across 5,000 registered avionics & structural sensor streams.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             const csv = 'SensorID,Name,Category,TailNumber,Value,Unit,Min,Max,Avg,Status\n' +
               filteredSensors.slice(0, 100).map(s => `${s.sensorId},"${s.name}",${s.category},${s.tailNumber},${s.currentValue},${s.unit},${s.min},${s.max},${s.avg},${s.status}`).join('\n');
@@ -116,7 +117,7 @@ export const SensorsPage: React.FC = () => {
             a.download = `AeroPredict_Sensor_Telemetry_${Date.now()}.csv`;
             a.click();
           }}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-2 transition-all shadow-lg"
+          className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center space-x-2 transition-all shadow-lg shrink-0"
         >
           <Download className="w-4 h-4" />
           <span>Export Telemetry CSV</span>
@@ -127,11 +128,11 @@ export const SensorsPage: React.FC = () => {
       <LiveSensorStream />
 
       {/* Sensor Data Table Header Controls */}
-      <div className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3 flex-1">
+      <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 flex-1 min-w-0 w-full">
             {/* Search Input */}
-            <div className="relative flex-1 min-w-[240px]">
+            <div className="relative w-full md:flex-1 md:min-w-[220px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
               <input
                 type="text"
@@ -153,7 +154,7 @@ export const SensorsPage: React.FC = () => {
                 setCategoryFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-medium"
+              className="w-full sm:w-auto min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-medium"
             >
               <option value="ALL">All Categories</option>
               <option value="Engine">Engine</option>
@@ -173,7 +174,7 @@ export const SensorsPage: React.FC = () => {
                 setStatusFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-medium"
+              className="w-full sm:w-auto min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-medium"
             >
               <option value="ALL">All Statuses</option>
               <option value="Healthy">Healthy</option>
@@ -185,7 +186,7 @@ export const SensorsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 Reset
               </button>
@@ -197,8 +198,57 @@ export const SensorsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Data Table */}
-        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        {/* Mobile Card View (< md) */}
+        <div className="md:hidden space-y-3">
+          {paginatedSensors.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 rounded-xl">
+              No sensor records match the current filters.
+            </div>
+          ) : (
+            paginatedSensors.map((s) => {
+              const TrendIcon = s.trend === 'up' ? TrendingUp : s.trend === 'down' ? TrendingDown : Minus;
+
+              return (
+                <div
+                  key={s.id}
+                  className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-mono text-blue-600 dark:text-blue-400 font-bold">{s.sensorId}</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white break-words">{s.name}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {s.category} • <span className="font-mono">{s.tailNumber}</span>
+                      </div>
+                    </div>
+                    <Badge level={s.status} size="sm" />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-500 block">Current</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{s.currentValue} {s.unit}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-500 block">Min / Max</span>
+                      <span className="text-slate-600 dark:text-slate-400">{s.min}/{s.max}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-500 block">Avg / Trend</span>
+                      <span className="inline-flex items-center space-x-1 text-slate-700 dark:text-slate-300">
+                        <span>{s.avg}</span>
+                        <TrendIcon className={`w-3 h-3 ${s.trend === 'up' ? 'text-emerald-500' : s.trend === 'down' ? 'text-red-500' : ''}`} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Data Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
           <table className="w-full text-left text-xs font-sans">
             <thead className="bg-slate-100 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono text-[11px]">
               <tr>
@@ -285,8 +335,8 @@ export const SensorsPage: React.FC = () => {
         </div>
 
         {/* Pagination Bar */}
-        <div className="flex items-center justify-between pt-2">
-          <span className="text-xs text-slate-500 font-mono">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+          <span className="text-xs text-slate-500 font-mono text-center sm:text-left">
             Showing {filteredSensors.length === 0 ? 0 : (safePage - 1) * pageSize + 1} to {Math.min(safePage * pageSize, filteredSensors.length)} of {filteredSensors.length} entries
           </span>
 

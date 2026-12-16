@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Plane, 
   Activity, 
-  Cpu, 
   Brain, 
   Wrench, 
   AlertTriangle, 
@@ -12,8 +11,8 @@ import {
   FileSpreadsheet, 
   Settings, 
   Layers,
-  ShieldAlert,
-  Boxes
+  Boxes,
+  X
 } from 'lucide-react';
 import { useFleetStore } from '../../store/useFleetStore';
 
@@ -31,21 +30,51 @@ const NAV_ITEMS = [
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile }) => {
   const alerts = useFleetStore((s) => s.alerts);
   const metrics = useFleetStore((s) => s.metrics);
+  const isLiveSimulating = useFleetStore((s) => s.isLiveSimulating);
+  const toggleLiveSimulation = useFleetStore((s) => s.toggleLiveSimulation);
   const unreadAlertCount = alerts.filter((a) => !a.acknowledged).length;
 
-  return (
-    <aside className="w-64 bg-white dark:bg-[#0B1220] border-r border-slate-200 dark:border-slate-800/80 flex flex-col justify-between h-screen sticky top-0 z-30 select-none transition-colors duration-300 overflow-hidden">
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile?.();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileOpen, onCloseMobile]);
+
+  const renderSidebarBody = (isDrawer: boolean) => (
+    <>
       <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
         {/* Official AeroPredict AI Logo Header */}
-        <div className="p-3.5 border-b border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center space-y-1.5 shrink-0 bg-slate-50/50 dark:bg-slate-900/30">
-          <NavLink to="/" className="block w-full text-center hover:opacity-95 transition-opacity">
+        <div className="p-3.5 border-b border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center space-y-1.5 shrink-0 bg-slate-50/50 dark:bg-slate-900/30 relative">
+          {isDrawer && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Close navigation menu"
+              className="absolute top-3 right-3 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+          <NavLink
+            to="/"
+            onClick={() => isDrawer && onCloseMobile?.()}
+            className="block w-full text-center hover:opacity-95 transition-opacity"
+          >
             <img
               src="/logo.png"
               alt="AeroPredict AI"
-              className="h-20 w-auto max-w-full mx-auto object-contain filter drop-shadow-md transform hover:scale-102 transition-transform"
+              className="h-16 lg:h-20 w-auto max-w-full mx-auto object-contain filter drop-shadow-md transform hover:scale-102 transition-transform"
             />
           </NavLink>
           <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono font-bold">
@@ -64,8 +93,9 @@ export const Sidebar: React.FC = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={() => isDrawer && onCloseMobile?.()}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                  `flex items-center justify-between px-3 py-2.5 lg:py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
                     isActive
                       ? 'bg-gradient-to-r from-emerald-600 to-emerald-700 text-white shadow-md shadow-emerald-600/20 border border-emerald-400/30'
                       : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/80'
@@ -73,7 +103,7 @@ export const Sidebar: React.FC = () => {
                 }
               >
                 <div className="flex items-center space-x-3">
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
                 </div>
 
@@ -90,6 +120,20 @@ export const Sidebar: React.FC = () => {
 
       {/* Ethiopian Airlines Hub Footer Box */}
       <div className="p-3 m-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs space-y-1.5 shrink-0">
+        {isDrawer && (
+          <button
+            type="button"
+            onClick={toggleLiveSimulation}
+            className={`w-full mb-2 flex items-center justify-center space-x-2 px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-all ${
+              isLiveSimulating
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                : 'bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            <Activity className={`w-3.5 h-3.5 ${isLiveSimulating ? 'animate-pulse' : ''}`} />
+            <span>{isLiveSimulating ? 'TELEMETRY LIVE' : 'STREAM PAUSED'}</span>
+          </button>
+        )}
         <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 font-mono text-[10px] uppercase font-bold">
           <span>ADD HUB (BOLE MRO)</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center space-x-1">
@@ -106,6 +150,28 @@ export const Sidebar: React.FC = () => {
           <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">{metrics.fleetAvailabilityPercent}%</span>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sticky Sidebar (preserved on 1024px+) */}
+      <aside className="hidden lg:flex w-64 shrink-0 bg-white dark:bg-[#0B1220] border-r border-slate-200 dark:border-slate-800/80 flex-col justify-between h-screen sticky top-0 z-30 select-none transition-colors duration-300 overflow-hidden">
+        {renderSidebarBody(false)}
+      </aside>
+
+      {/* Mobile & Tablet Slide-Out Navigation Drawer (< 1024px) */}
+      {isMobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            onClick={onCloseMobile}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#0B1220] border-r border-slate-200 dark:border-slate-800/80 flex flex-col justify-between shadow-2xl select-none overflow-hidden">
+            {renderSidebarBody(true)}
+          </aside>
+        </div>
+      )}
+    </>
   );
 };

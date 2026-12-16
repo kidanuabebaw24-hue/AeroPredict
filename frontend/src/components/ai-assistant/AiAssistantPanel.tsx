@@ -211,8 +211,9 @@ export const AiAssistantPanel: React.FC = () => {
       {/* Floating Toggle Action Button (FAB) */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 p-3.5 bg-gradient-to-tr from-emerald-600 via-emerald-700 to-yellow-500 hover:from-emerald-500 hover:to-yellow-400 text-white rounded-2xl shadow-2xl shadow-emerald-600/40 border border-emerald-400/40 transition-all duration-300 flex items-center space-x-2 group hover:scale-105"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 p-3 sm:p-3.5 bg-gradient-to-tr from-emerald-600 via-emerald-700 to-yellow-500 hover:from-emerald-500 hover:to-yellow-400 text-white rounded-2xl shadow-2xl shadow-emerald-600/40 border border-emerald-400/40 transition-all duration-300 flex items-center space-x-2 group hover:scale-105"
         title="Open AeroCopilot AI Assistant"
+        aria-label="Open AeroCopilot AI Assistant"
       >
         <div className="relative">
           <Sparkles className="w-5 h-5 animate-pulse" />

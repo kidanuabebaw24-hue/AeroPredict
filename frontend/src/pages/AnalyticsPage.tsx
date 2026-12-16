@@ -20,27 +20,27 @@ export const AnalyticsPage: React.FC = () => {
   const { metrics } = useFleetStore();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center space-x-2">
-            <BarChart3 className="w-6 h-6 text-blue-500" />
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 shrink-0" />
             <span>Executive Business Intelligence & Reliability Analytics</span>
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Deep statistical breakdown of AI model accuracy, component failure curves, and operational cost savings.
           </p>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs font-mono bg-blue-500/10 px-3.5 py-2 rounded-xl border border-blue-500/20 text-blue-400">
-          <Zap className="w-4 h-4" />
+        <div className="flex items-center space-x-2 text-xs font-mono bg-blue-500/10 px-3.5 py-2 rounded-xl border border-blue-500/20 text-blue-600 dark:text-blue-400 self-start sm:self-auto shrink-0">
+          <Zap className="w-4 h-4 shrink-0" />
           <span>YTD SAVINGS: <strong>$2.64M</strong></span>
         </div>
       </div>
 
       {/* Top BI Key Performance Indicators */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <MetricCard
           title="Fleet Availability"
           value={`${metrics.fleetAvailabilityPercent}%`}

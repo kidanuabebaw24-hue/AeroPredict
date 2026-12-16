@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { AiAssistantPanel } from '../ai-assistant/AiAssistantPanel';
@@ -12,10 +13,18 @@ interface ShellProps {
 }
 
 export const Shell: React.FC<ShellProps> = ({ children }) => {
+  const location = useLocation();
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
   const fetchFleetData = useFleetStore((s) => s.fetchFleetData);
   const selectedAircraftId = useFleetStore((s) => s.selectedAircraftId);
   const handleSocketTelemetry = useFleetStore((s) => s.handleSocketTelemetry);
   const theme = useThemeStore((s) => s.theme);
+
+  // Close mobile navigation drawer automatically on route change
+  useEffect(() => {
+    setIsMobileNavOpen(false);
+  }, [location.pathname]);
 
   // Fetch initial fleet data from backend on mount
   useEffect(() => {
@@ -46,11 +55,11 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   }, [theme]);
 
   return (
-    <div className="flex min-h-screen bg-slate-100 dark:bg-[#0B1220] text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-300">
-      <Sidebar />
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header />
-        <main className="flex-1 p-6 md:p-8 space-y-8 overflow-y-auto max-w-[1600px] w-full mx-auto">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-slate-100 dark:bg-[#0B1220] text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-300">
+      <Sidebar isMobileOpen={isMobileNavOpen} onCloseMobile={() => setIsMobileNavOpen(false)} />
+      <div className="flex-1 flex flex-col min-w-0 w-full">
+        <Header onOpenMobileNav={() => setIsMobileNavOpen(true)} />
+        <main className="flex-1 p-3.5 sm:p-5 md:p-8 pb-24 sm:pb-8 space-y-5 sm:space-y-6 md:space-y-8 overflow-y-auto overflow-x-hidden max-w-[1600px] w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

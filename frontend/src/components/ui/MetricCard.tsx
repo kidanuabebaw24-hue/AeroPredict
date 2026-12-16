@@ -53,31 +53,31 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   return (
     <motion.div
       whileHover={{ y: -3, transition: { duration: 0.2 } }}
-      className={`glass-panel glass-panel-hover rounded-2xl p-5 border ${style.border} transition-all duration-300 relative overflow-hidden group`}
+      className={`glass-panel glass-panel-hover rounded-2xl p-4 sm:p-5 border ${style.border} transition-all duration-300 relative overflow-hidden group min-w-0`}
     >
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">
           {title}
         </span>
-        <div className={`p-2.5 rounded-xl ${style.iconBg} transition-transform duration-300 group-hover:scale-110`}>
-          <Icon className="w-5 h-5" />
+        <div className={`p-2 sm:p-2.5 rounded-xl shrink-0 ${style.iconBg} transition-transform duration-300 group-hover:scale-110`}>
+          <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
       </div>
 
-      <div className="flex items-end justify-between">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0">
           <div className="flex items-baseline space-x-1">
             <motion.span
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono-telemetry"
+              className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono-telemetry"
             >
               {value}
             </motion.span>
-            {unit && <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{unit}</span>}
+            {unit && <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">{unit}</span>}
           </div>
 
-          <div className="flex items-center space-x-1.5 mt-2">
+          <div className="flex flex-wrap items-center gap-1.5 mt-2">
             <span
               className={`inline-flex items-center text-xs font-bold px-1.5 py-0.5 rounded-md ${
                 isPositive
@@ -96,10 +96,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col items-end">
+        <div className="flex flex-col items-end shrink-0">
           <Sparkline data={sparklineData} color={style.spark} />
           {subtitle && (
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-mono">{subtitle}</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-mono text-right">{subtitle}</span>
           )}
         </div>
       </div>

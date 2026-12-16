@@ -108,42 +108,42 @@ export const ReportsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            <FileSpreadsheet className="w-6 h-6 text-blue-500" />
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 shrink-0" />
             <span>Automated Enterprise Compliance & Reliability Reports</span>
           </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
             Generate and export airworthiness audits, ROI analytics, and telemetry logs in PDF, Excel, and CSV formats.
           </p>
         </div>
       </div>
 
       {/* Grid of Report Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
         {REPORTS.map((report) => {
           const Icon = report.icon;
 
           return (
             <div
               key={report.id}
-              className="glass-panel rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between"
+              className="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between min-w-0"
             >
               <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20 text-blue-600 dark:text-blue-400">
-                    <Icon className="w-6 h-6" />
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="p-2.5 sm:p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0">
+                    <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <span className="text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 font-semibold">
+                  <span className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 font-semibold">
                     {report.category}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
                     {report.title}
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1 font-medium">
@@ -153,24 +153,25 @@ export const ReportsPage: React.FC = () => {
               </div>
 
               <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800/80">
-                <div className="flex justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
                   <span>Last Generated: <strong className="text-slate-800 dark:text-slate-200">{report.lastGenerated}</strong></span>
                   <span>Size: {report.fileSize}</span>
                 </div>
 
                 {/* Export Buttons */}
-                <div className="flex items-center space-x-2 pt-1">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1">
                   {(['PDF', 'Excel', 'CSV'] as const).map((fmt) => {
                     const isDownloading = downloadingId === `${report.id}-${fmt}`;
 
                     return (
                       <button
+                        type="button"
                         key={fmt}
                         onClick={() => downloadFile(report.id, fmt)}
                         disabled={isDownloading}
-                        className="flex-1 py-2 px-3 bg-slate-100 dark:bg-slate-900 hover:bg-blue-500/10 border border-slate-300 dark:border-slate-800 hover:border-blue-500/40 text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-white rounded-xl text-xs font-semibold font-mono flex items-center justify-center space-x-1.5 transition-all shadow-sm"
+                        className="flex-1 min-w-[85px] py-2 px-3 bg-slate-100 dark:bg-slate-900 hover:bg-blue-500/10 border border-slate-300 dark:border-slate-800 hover:border-blue-500/40 text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-white rounded-xl text-xs font-semibold font-mono flex items-center justify-center space-x-1.5 transition-all shadow-sm"
                       >
-                        <Download className={`w-3.5 h-3.5 ${isDownloading ? 'animate-bounce text-blue-500' : ''}`} />
+                        <Download className={`w-3.5 h-3.5 shrink-0 ${isDownloading ? 'animate-bounce text-blue-500' : ''}`} />
                         <span>{isDownloading ? 'Exporting...' : fmt}</span>
                       </button>
                     );

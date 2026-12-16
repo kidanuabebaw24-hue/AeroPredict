@@ -360,43 +360,44 @@ export const SimulationControlPanel: React.FC = () => {
       : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30';
 
   return (
-    <div className="glass-panel rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-6">
+    <div className="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div className="flex items-center space-x-3">
-          <div className="p-2.5 bg-gradient-to-tr from-emerald-600 to-yellow-500 rounded-2xl text-white shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div className="flex items-start sm:items-center space-x-3 min-w-0">
+          <div className="p-2 sm:p-2.5 bg-gradient-to-tr from-emerald-600 to-yellow-500 rounded-2xl text-white shadow-lg shrink-0">
             <Radio className="w-5 h-5 animate-pulse" />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight flex flex-wrap items-center gap-2">
               <span>Aircraft Telemetry Simulation Center</span>
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold border uppercase ${statusBadgeClass}`}>
                 {simState}
               </span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
               Inject failure degradation physics into Neon PostgreSQL & stream real-time WebSocket telemetry.
             </p>
           </div>
         </div>
 
         {/* Status indicator badge */}
-        <div className="flex items-center space-x-2 max-w-md">
-          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-bold text-right break-words">{statusMessage}</span>
+        <div className="flex items-center sm:justify-end sm:max-w-md min-w-0">
+          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-bold text-left sm:text-right break-words">{statusMessage}</span>
         </div>
       </div>
 
       {/* Target Aircraft & Speed Selector */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
+        <div className="min-w-0">
           <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">
             Target Aircraft
           </label>
           <select
+            aria-label="Target simulation aircraft"
             value={selectedAircraft.id}
             onChange={(e) => setSelectedAircraftId(e.target.value)}
             disabled={simState === 'running'}
-            className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white font-bold text-xs p-2.5 rounded-xl focus:outline-none focus:border-emerald-500 disabled:opacity-50 cursor-pointer"
+            className="w-full max-w-full min-w-0 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white font-bold text-xs p-2.5 rounded-xl focus:outline-none focus:border-emerald-500 disabled:opacity-50 cursor-pointer"
           >
             {fleet.map((a) => (
               <option key={a.id} value={a.id}>
@@ -406,16 +407,17 @@ export const SimulationControlPanel: React.FC = () => {
           </select>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">
             Simulation Speed Multiplier
           </label>
-          <div className="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="flex items-center space-x-1 sm:space-x-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
             {[1, 2, 5, 10, 20].map((s) => (
               <button
+                type="button"
                 key={s}
                 onClick={() => handleSpeedChange(s)}
-                className={`flex-1 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                className={`flex-1 py-1.5 sm:py-1 rounded-lg text-xs font-mono font-bold transition-all ${
                   speed === s
                     ? 'bg-emerald-600 text-white shadow'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -428,15 +430,16 @@ export const SimulationControlPanel: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div>
+        <div className="min-w-0">
           <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">
             Execution Controls
           </label>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
             {simState === 'stopped' || simState === 'error' ? (
               <button
+                type="button"
                 onClick={handleStart}
-                className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow-lg shadow-emerald-600/30"
+                className="flex-1 py-2.5 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow-lg shadow-emerald-600/30"
               >
                 <Play className="w-4 h-4" />
                 <span>START SIMULATION</span>
@@ -444,15 +447,17 @@ export const SimulationControlPanel: React.FC = () => {
             ) : simState === 'running' ? (
               <>
                 <button
+                  type="button"
                   onClick={handlePause}
-                  className="flex-1 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
+                  className="flex-1 py-2.5 sm:py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
                 >
                   <Pause className="w-4 h-4" />
                   <span>PAUSE</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleStop}
-                  className="flex-1 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
+                  className="flex-1 py-2.5 sm:py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
                 >
                   <Square className="w-4 h-4" />
                   <span>STOP</span>
@@ -461,15 +466,17 @@ export const SimulationControlPanel: React.FC = () => {
             ) : (
               <>
                 <button
+                  type="button"
                   onClick={handleResume}
-                  className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
+                  className="flex-1 py-2.5 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
                 >
                   <Play className="w-4 h-4" />
                   <span>RESUME</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleStop}
-                  className="flex-1 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
+                  className="flex-1 py-2.5 sm:py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold font-mono flex items-center justify-center space-x-1.5 transition-all shadow"
                 >
                   <Square className="w-4 h-4" />
                   <span>STOP</span>

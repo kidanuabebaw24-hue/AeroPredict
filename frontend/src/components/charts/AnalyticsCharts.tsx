@@ -63,19 +63,19 @@ export const MonthlyFailuresChart: React.FC = () => {
   const isDark = theme === 'dark';
 
   return (
-    <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-      <div className="flex items-center justify-between">
+    <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-300">
           Monthly Failure Mitigation & Prevention
         </h3>
         <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">96.8% Success Rate</span>
       </div>
-      <div className="h-64">
+      <div className="h-60 sm:h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={MONTHLY_FAILURES_DATA}>
+          <BarChart data={MONTHLY_FAILURES_DATA} margin={{ top: 5, right: 8, left: -12, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1E293B' : '#E2E8F0'} vertical={false} />
-            <XAxis dataKey="month" stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={11} />
-            <YAxis stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={11} />
+            <XAxis dataKey="month" stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={10} />
+            <YAxis stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={10} width={36} />
             <Tooltip
               contentStyle={{
                 backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
@@ -85,7 +85,7 @@ export const MonthlyFailuresChart: React.FC = () => {
                 boxShadow: '0 8px 20px rgba(0,0,0,0.12)'
               }}
             />
-            <Legend />
+            <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
             <Bar dataKey="actualPrevented" name="AI Prevented Failures" fill="#10B981" radius={[4, 4, 0, 0]} />
             <Bar dataKey="unscheduled" name="Unscheduled Groundings" fill="#EF4444" radius={[4, 4, 0, 0]} />
           </BarChart>
@@ -100,19 +100,19 @@ export const ComponentFailureDistributionChart: React.FC = () => {
   const isDark = theme === 'dark';
 
   return (
-    <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+    <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 min-w-0">
       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-300">
         Component Anomaly Risk Distribution
       </h3>
-      <div className="h-64 flex items-center justify-center">
+      <div className="h-64 sm:h-72 flex items-center justify-center">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={COMPONENT_FAILURE_DIST}
               cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={90}
+              cy="44%"
+              innerRadius={48}
+              outerRadius={76}
               paddingAngle={5}
               dataKey="value"
             >
@@ -129,7 +129,7 @@ export const ComponentFailureDistributionChart: React.FC = () => {
                 boxShadow: '0 8px 20px rgba(0,0,0,0.12)'
               }}
             />
-            <Legend />
+            <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '4px' }} />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -142,16 +142,16 @@ export const MaintenanceCostSavingsChart: React.FC = () => {
   const isDark = theme === 'dark';
 
   return (
-    <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-      <div className="flex items-center justify-between">
+    <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-300">
           Predictive Maintenance Cost vs Reactive Avoidance ($)
         </h3>
         <span className="text-xs font-mono text-blue-600 dark:text-blue-400 font-bold">$2.64M YTD Cumulative Savings</span>
       </div>
-      <div className="h-64">
+      <div className="h-60 sm:h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={MAINTENANCE_COST_DATA}>
+          <AreaChart data={MAINTENANCE_COST_DATA} margin={{ top: 5, right: 8, left: -4, bottom: 5 }}>
             <defs>
               <linearGradient id="colorSavings" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#2563EB" stopOpacity={0.5} />
@@ -159,8 +159,8 @@ export const MaintenanceCostSavingsChart: React.FC = () => {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1E293B' : '#E2E8F0'} vertical={false} />
-            <XAxis dataKey="month" stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={11} />
-            <YAxis stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={11} tickFormatter={(val) => `$${val / 1000}k`} />
+            <XAxis dataKey="month" stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={10} />
+            <YAxis stroke={isDark ? '#64748B' : '#94A3B8'} fontSize={10} width={44} tickFormatter={(val) => `$${val / 1000}k`} />
             <Tooltip
               formatter={(val: any) => [`$${Number(val).toLocaleString()}`, '']}
               contentStyle={{
@@ -171,7 +171,7 @@ export const MaintenanceCostSavingsChart: React.FC = () => {
                 boxShadow: '0 8px 20px rgba(0,0,0,0.12)'
               }}
             />
-            <Legend />
+            <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
             <Area type="monotone" dataKey="savings" name="Calculated Cost Savings ($)" stroke="#2563EB" strokeWidth={3} fillOpacity={1} fill="url(#colorSavings)" />
             <Area type="monotone" dataKey="predictiveCost" name="Predictive Maintenance Cost ($)" stroke="#0EA5E9" strokeWidth={2} fillOpacity={0.2} fill="#0EA5E9" />
           </AreaChart>
@@ -186,15 +186,15 @@ export const RadarAccuracyChart: React.FC = () => {
   const isDark = theme === 'dark';
 
   return (
-    <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+    <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 min-w-0">
       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-300">
         AI Model Precision Matrix Across Subsystems (%)
       </h3>
-      <div className="h-64">
+      <div className="h-64 sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart cx="50%" cy="50%" outerRadius="75%" data={RADAR_ACCURACY_DATA}>
+          <RadarChart cx="50%" cy="48%" outerRadius="62%" data={RADAR_ACCURACY_DATA}>
             <PolarGrid stroke={isDark ? '#1E293B' : '#CBD5E1'} />
-            <PolarAngleAxis dataKey="subject" stroke={isDark ? '#94A3B8' : '#475569'} fontSize={10} />
+            <PolarAngleAxis dataKey="subject" stroke={isDark ? '#94A3B8' : '#475569'} fontSize={9} />
             <PolarRadiusAxis angle={30} domain={[80, 100]} stroke={isDark ? '#475569' : '#94A3B8'} fontSize={9} />
             <Radar name="AeroPredict Model Accuracy (%)" dataKey="score" stroke="#10B981" fill="#10B981" fillOpacity={0.4} />
             <Radar name="Industry Standard Benchmark" dataKey="benchmark" stroke="#64748B" fill="#64748B" fillOpacity={0.1} />
@@ -207,7 +207,7 @@ export const RadarAccuracyChart: React.FC = () => {
                 boxShadow: '0 8px 20px rgba(0,0,0,0.12)'
               }}
             />
-            <Legend />
+            <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '4px' }} />
           </RadarChart>
         </ResponsiveContainer>
       </div>
